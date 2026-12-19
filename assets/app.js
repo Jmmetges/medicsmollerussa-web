@@ -53,6 +53,8 @@ if (fm) {
     ash.textContent = ls.length ? '' : (es ? 'Este servicio, por ahora, solo es privado.' : 'Aquest servei, de moment, només és privat.');
   };
   const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
+  const pre = new URLSearchParams(location.search).get('servei');
+  if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch();
   const val = id => { const e = $(id); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
   const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
@@ -104,7 +106,6 @@ const A = window.AGENDA || {}, g = id => document.getElementById(id);
 const es = document.documentElement.lang === 'es';
 const panel = g('ao'), box = g('aobox');
 if (panel && A.apikey) {
-  if (A.alternativa) { g('aoalt').href = A.alternativa; g('aoopen').href = A.alternativa; }
   const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   let started = false;
   const fail = () => { box.innerHTML = '<p class="muted">' + (es ? 'Ahora mismo la agenda online no carga. Usa el formulario de solicitud de aquí abajo o llámanos al 973 71 16 41.' : 'Ara mateix l\'agenda en línia no carrega. Fes servir el formulari de sol·licitud d\'aquí sota o truca\'ns al 973 71 16 41.') + '</p>'; started = false; };

@@ -8,8 +8,7 @@
    Per afegir-ne o treure'n un, edita la llista. */
 window.AGENDA = {
   apikey: 'EW1VUWTKC4VGW1X9FJAXP1ZK999OU91L',
-  serveis: ['fri', 'crc'],
-  alternativa: 'https://jmmetges.com/demana-cita/'
+  serveis: ['fri', 'crc']
 };
 
 /* FORMULARI DE CITA
