@@ -52,54 +52,65 @@ if (fm) {
     as.value = [...as.options].some(o => o.value === prev) ? prev : '';
     ash.textContent = ls.length ? '' : (es ? 'Este servicio, por ahora, solo es privado.' : 'Aquest servei, de moment, només és privat.');
   };
+  const WA = (window.FORMULARI || {}).whatsapp || [];
+  const wach = () => {
+    const on = WA.includes(sv.value);
+    fm.classList.toggle('wa', on); $('wabox').hidden = !on;
+    if (on) {
+      const fr = es ? {lab: 'para hacerme una analítica', crc: 'en el centro de reconocimiento de conductores'} : {lab: 'per fer-me una analítica', crc: 'al centre de reconeixement de conductors'};
+      const txt = fr[sv.value] || (es ? 'para ' : 'per a ') + sv.options[sv.selectedIndex].text.toLowerCase();
+      $('wabtn').href = 'https://wa.me/34973711641?text=' + encodeURIComponent((es ? '¡Hola! Quisiera pedir cita ' : 'Hola! Voldria demanar cita ') + txt + '.');
+      $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
+    }
+  };
+  sv.addEventListener('change', wach);
   const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
-  sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch();
+  const pre = new URLSearchParams(location.search).get('servei');
+  if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
+  sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
   const val = id => { const e = $(id); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
-  fm.addEventListener('submit', e => {
+  const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const F = window.FORMULARI || {};
+  const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
+  fm.addEventListener('submit', async e => {
     e.preventDefault();
+    if (WA.includes(sv.value)) return;
     const req = ['sv','nm','cg','dn','tl','as'].filter(id => !$(id).value.trim());
-    if (req.length) { $('er').hidden = false; $('er').textContent = es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.'; $(req[0]).focus(); $('ok').hidden = true; return; }
+    if (req.length || !$('ac').checked) {
+      $('er').hidden = false;
+      $('er').textContent = req.length ? (es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.') : (es ? 'Para enviar la solicitud, acepta la política de privacidad.' : 'Per enviar la sol·licitud, accepta la política de privadesa.');
+      $(req[0] || 'ac').focus(); $('ok').hidden = true; $('env').hidden = true; return;
+    }
     $('er').hidden = true;
+    const ids = ['sv','nm','cg','dn','tl','em','as','pr','fr','mt'];
     const lb = es ? ['Servicio','Nombre','Apellidos','Fecha de nacimiento','Teléfono','Email','Aseguradora','Profesional','Preferencia','Motivo'] : ['Servei','Nom','Cognoms','Data de naixement','Telèfon','Email','Asseguradora','Professional','Preferència','Motiu'];
-    const txt = ['sv','nm','cg','dn','tl','em','as','pr','fr','mt'].map((id, i) => lb[i] + ': ' + (val(id) || '—')).join('\n');
+    const txt = ids.map((id, i) => lb[i] + ': ' + (val(id) || '—')).join('\n');
     $('sum').textContent = txt;
-    const subj = (es ? 'Solicitud de cita web – ' : 'Sol·licitud de cita web – ') + val('sv') + ' – ' + val('nm') + ' ' + val('cg');
-    if ($('ml')) $('ml').href = 'mailto:' + fm.dataset.to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt);
-    $('ok').hidden = false; $('ok').scrollIntoView({block: 'nearest'});
+    const fallback = sent => {
+      $('okt').textContent = sent === false ? (es ? 'No se ha podido enviar. Envíanos la solicitud por WhatsApp' : 'No s\'ha pogut enviar. Envia\'ns la sol·licitud per WhatsApp') : (es ? 'Solicitud preparada, todavía no enviada' : 'Sol·licitud preparada, encara no enviada');
+      show('ok');
+    };
+    if (!F.url) return fallback();
+    const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','professional','preferencia','motiu'];
+    const body = new URLSearchParams();
+    keys.forEach((k, i) => body.append(k, val(ids[i])));
+    body.append('codi', sv.value);
+    body.append('idioma', es ? 'es' : 'ca');
+    body.append('web', $('wb').value);
+    btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';
+    try {
+      const r = await fetch(F.url, {method: 'POST', body});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'error');
+      fm.querySelectorAll('input,textarea').forEach(x => { if (x.type === 'checkbox') x.checked = false; else x.value = ''; });
+      show('env');
+    } catch (err) { fallback(false); }
+    finally { btn.disabled = false; btn.textContent = btxt; }
   });
   $('cp').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('sum').textContent); $('cp').textContent = es ? 'Texto copiado' : 'Text copiat'; }
     catch (e) { $('cp').textContent = es ? 'Selecciona el texto para copiarlo' : 'Selecciona el text per copiar-lo'; }
   });
-}
-}
-
-/* Agenda en línia d'Infomed, integrada a la pàgina */
-{
-const A = window.AGENDA || {}, g = id => document.getElementById(id);
-const es = document.documentElement.lang === 'es';
-const panel = g('ao'), box = g('aobox');
-if (panel && A.apikey) {
-  if (A.alternativa) { g('aoalt').href = A.alternativa; g('aoopen').href = A.alternativa; }
-  const load = src => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
-  let started = false;
-  const fail = () => { box.innerHTML = '<p class="muted">' + (es ? 'Ahora mismo la agenda online no carga. Usa el formulario de solicitud de aquí abajo o llámanos al 973 71 16 41.' : 'Ara mateix l\'agenda en línia no carrega. Fes servir el formulari de sol·licitud d\'aquí sota o truca\'ns al 973 71 16 41.') + '</p>'; started = false; };
-  const open = e => {
-    if (e) e.preventDefault();
-    panel.hidden = false; panel.scrollIntoView({behavior: 'smooth', block: 'start'});
-    if (started) return; started = true;
-    const t = setTimeout(fail, 15000);
-    (window.jQuery ? Promise.resolve() : load('https://secure.infomed.es/ClienteHTML/js/jquery-1.6.1.min.js'))
-      .then(() => window.ClienteAgendaOnline ? null : load('https://secure.infomed.es/ClienteHTML/js/infomed.agendaonline-1.0.1.js'))
-      .then(() => { clearTimeout(t); window.ClienteAgendaOnline(A.apikey, '#aobox', {clearTargetContent: true}); })
-      .catch(() => { clearTimeout(t); fail(); });
-  };
-  g('aoopen').addEventListener('click', open);
-  g('aohintbtn').addEventListener('click', open);
-  g('aoclose').addEventListener('click', () => { panel.hidden = true; g('aoopen').focus(); });
-  const sv = g('sv'), hint = g('aohint');
-  if (sv && hint) { const upd = () => { hint.hidden = !(A.serveis || []).includes(sv.value); }; sv.addEventListener('change', upd); upd(); }
-  if (/[?&]agenda=1/.test(location.search)) open();
 }
 }
 

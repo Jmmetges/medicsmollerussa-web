@@ -16,7 +16,7 @@
 <body>
 <a class="skip" href="#main">Vés al contingut</a>
 <header><div class="bar">
-<a class="logo" href="index.html"><img class="c" src="assets/logo-color.webp" alt="Mèdics Mollerussa" width="560" height="125" loading="lazy"><img class="w" src="assets/logo-blanco.webp" alt="" width="560" height="125" loading="lazy"></a>
+<a class="logo" href="index.html"><img class="c" src="assets/logo-color.webp" alt="Mèdics Mollerussa" width="560" height="125"><img class="w" src="assets/logo-blanco.webp" alt="" width="560" height="125"></a>
 <nav aria-label="Menú"><a href="serveis/index.html">Serveis</a><a href="quadre-medic.html">Quadre mèdic</a><a href="centre-reconeixement-conductors/index.html">Reconeixement de conductors</a><a href="contacte.html">Contacte</a></nav>
 <a class="lang" href="es/pedir-cita.html" hreflang="es" lang="es">Español</a>
 <a class="btn sm hbtn" href="demana-cita.html">Demana cita</a>
@@ -24,13 +24,11 @@
 <main id="main">
 <nav class="crumbs" aria-label="breadcrumb"><div class="wrap"><a href="index.html">Inici</a> <span aria-hidden="true">›</span> <span aria-current="page">Demana cita</span></div></nav><section class="band phero"><img class="pmono" src="assets/mm.webp" alt="" width="900" height="509" aria-hidden="true"><div class="wrap"><h1>Demana cita</h1><p class="lead">Atenem sempre amb cita prèvia, de dilluns a divendres de 8 a 20 h.</p></div></section>
 <section class="band book"><div class="wrap bgrid">
-<div class="aopanel" id="ao" hidden><div class="aohead"><h2 class="h3">Agenda en línia</h2><button class="btn sm alt" type="button" id="aoclose">Tanca l'agenda</button></div><div id="aobox" aria-live="polite"><p class="muted">Carregant l'agenda…</p></div><p class="small muted" id="aohelp">No et carrega? <a id="aoalt" href="https://jmmetges.com/demana-cita/" target="_blank" rel="noopener">Obre-la en una finestra nova</a> o fes servir el <a href="#fm">formulari de sol·licitud</a>.</p></div>
-<div><div class="online"><h2 class="h3">Agenda en línia</h2><p>La manera més ràpida: tria servei, professional i hora, i rebràs la confirmació a l'instant.</p><a class="btn" id="aoopen" href="https://jmmetges.com/demana-cita/">Obre l'agenda en línia</a></div>
-<p class="muted">Alguns professionals encara no tenen agenda en línia. En aquest cas, o si l'agenda no et carrega, envia'ns la sol·licitud amb el formulari i et trucarem per confirmar el dia i l'hora.</p>
-<p class="muted">També ens pots trucar o escriure per WhatsApp al <a href="tel:+34973711641"><b>973 71 16 41</b></a>.</p></div>
-<form id="fm" novalidate data-to="">
-<div class="f full"><label for="sv">Servei *</label><select id="sv" required><option value="">Tria un servei</option><option value="fam">Medicina de família</option><option value="ped">Pediatria</option><option value="inf">Infermeria</option><option value="lab">Analítiques</option><option value="fis">Fisioteràpia</option><option value="fri">Fisioteràpia respiratòria infantil</option><option value="psi">Psicologia</option><option value="pod">Podologia</option><option value="nut">Nutrició</option><option value="est">Medicina estètica</option><option value="esp">Revisions esportives</option><option value="tel">Telemedicina</option><option value="crc">Centre de reconeixement de conductors</option></select><small id="svh" class="muted small" data-crc="Horari del centre de reconeixement de conductors: dimarts i dijous, de 18.30 a 20.30 h."></small></div>
-<div class="aohint full" id="aohint" hidden><p>Aquest servei té <b>agenda en línia</b>: tria el dia i l'hora tu mateix i rebràs la confirmació a l'instant.</p><button class="btn sm" type="button" id="aohintbtn">Reserva a l'agenda en línia</button></div>
+<div><div class="online"><h2 class="h3">Com demanar cita</h2><p>Tria el servei. Medicina de família, pediatria, infermeria, analítiques, fisioteràpia respiratòria infantil, podologia i el centre de reconeixement de conductors es demanen per WhatsApp. Per a la resta, omple el formulari i et trucarem per confirmar el dia i l'hora.</p><a class="btn" href="tel:+34973711641">Truca'ns: 973 71 16 41</a></div>
+<p class="muted">També ens pots escriure per WhatsApp al <a href="https://wa.me/34973711641"><b>973 71 16 41</b></a>. Responem els WhatsApp de 15 a 20 h.</p></div>
+<form id="fm" novalidate>
+<div class="f full keep"><label for="sv">Servei *</label><select id="sv" required><option value="">Tria un servei</option><option value="fam">Medicina de família</option><option value="ped">Pediatria</option><option value="inf">Infermeria</option><option value="lab">Analítiques</option><option value="fis">Fisioteràpia</option><option value="fri">Fisioteràpia respiratòria infantil</option><option value="psi">Psicologia</option><option value="pod">Podologia</option><option value="nut">Nutrició</option><option value="est">Medicina estètica</option><option value="esp">Revisions esportives</option><option value="rml">Reconeixements mèdics laborals</option><option value="tel">Telemedicina</option><option value="crc">Centre de reconeixement de conductors</option></select><small id="svh" class="muted small" data-crc="Horari del centre de reconeixement de conductors: dimarts i dijous, de 18.30 a 20.30 h."></small></div>
+<div class="wabox full keep" id="wabox" hidden><p>Per a aquest servei, demana cita <b>per WhatsApp</b>: t'hi responem de 15 a 20 h. També pots trucar-nos al <a href="tel:+34973711641">973 71 16 41</a>.</p><a class="btn" id="wabtn" href="https://wa.me/34973711641">Demana cita per WhatsApp</a></div>
 <div class="f"><label for="nm">Nom *</label><input id="nm" autocomplete="given-name" required></div>
 <div class="f"><label for="cg">Cognoms *</label><input id="cg" autocomplete="family-name" required></div>
 <div class="f"><label for="dn">Data de naixement *</label><input id="dn" type="date" required></div>
@@ -40,10 +38,10 @@
 <div class="f"><label for="pr">Professional (si en tens preferència)</label><input id="pr"></div>
 <div class="f"><label for="fr">Quan et va bé?</label><select id="fr"><option>Qualsevol moment</option><option>Matí (8–14 h)</option><option>Tarda (14–20 h)</option></select></div>
 <div class="f full"><label for="mt">Motiu de la consulta</label><textarea id="mt"></textarea></div>
-<p class="err" id="er" hidden></p>
-<div class="f full"><button class="btn" type="submit">Prepara la sol·licitud</button></div>
-<p class="note">Les dades només s'utilitzen per gestionar la teva cita.</p>
-<div class="ok" id="ok" hidden><h3>Sol·licitud preparada, encara no enviada</h3><pre id="sum"></pre>
+<div class="hp" aria-hidden="true"><label for="wb">No omplis aquest camp</label><input id="wb" tabindex="-1" autocomplete="off"></div><div class="f full chk"><label><input type="checkbox" id="ac" required> <span>He llegit la <a href="privacitat.html">política de privadesa</a> i accepto que Mèdics Mollerussa tracti les meves dades, incloses les de salut que hi indiqui, per gestionar la cita. *</span></label></div><p class="err" id="er" hidden></p>
+<div class="f full"><button class="btn" type="submit">Envia la sol·licitud</button></div>
+<p class="note">Responsable: JM Metges, SL. Fem servir les teves dades només per gestionar la teva cita i atendre't. Pots exercir els teus drets a jmmetges@jmmetges.com. Més informació a la <a href="privacitat.html">política de privadesa</a>.</p>
+<div class="ok" id="env" hidden><h3>Sol·licitud enviada</h3><p>L'hem rebuda correctament. Et trucarem per confirmar el dia i l'hora. Si és urgent, truca'ns al <a href="tel:+34973711641"><b>973 71 16 41</b></a>.</p></div><div class="ok" id="ok" hidden><h3 id="okt">Sol·licitud preparada, encara no enviada</h3><pre id="sum"></pre>
 <p class="small">Copia el text i envia'l per WhatsApp al <b>973 71 16 41</b>.</p>
 <div class="cta"><a class="btn sm" href="https://wa.me/34973711641">WhatsApp</a><button class="btn sm alt" type="button" id="cp">Copia el text</button></div></div>
 </form></div></section>
@@ -55,10 +53,10 @@
 <div><h2><a href="serveis/index.html">Serveis</a></h2><ul><li><a href="serveis/medicina-familia.html">Medicina de família</a></li><li><a href="serveis/pediatria.html">Pediatria</a></li><li><a href="serveis/infermeria.html">Infermeria</a></li><li><a href="serveis/analitiques.html">Analítiques</a></li><li><a href="serveis/fisioterapia.html">Fisioteràpia</a></li><li><a href="serveis/fisioterapia-respiratoria-infantil.html">Fisioteràpia respiratòria infantil</a></li><li><a href="serveis/psicologia.html">Psicologia</a></li><li><a href="serveis/podologia.html">Podologia</a></li><li><a href="serveis/nutricio.html">Nutrició</a></li><li><a href="serveis/medicina-estetica.html">Medicina estètica</a></li><li><a href="serveis/revisions-esportives.html">Revisions esportives</a></li><li><a href="serveis/reconeixements-medics-laborals.html">Reconeixements mèdics laborals</a></li><li><a href="serveis/telemedicina.html">Telemedicina</a></li></ul></div>
 <div><h2><a href="centre-reconeixement-conductors/index.html">Reconeixement de conductors</a></h2><ul><li><a href="centre-reconeixement-conductors/permis-de-conduir.html">Permís de conduir (cotxe i moto)</a></li><li><a href="centre-reconeixement-conductors/permisos-professionals.html">Permisos professionals (camió i autobús)</a></li><li><a href="centre-reconeixement-conductors/llicencia-armes.html">Llicència d&#x27;armes</a></li><li><a href="centre-reconeixement-conductors/titulacions-nautiques.html">Titulacions nàutiques</a></li><li><a href="centre-reconeixement-conductors/gossos-potencialment-perillosos.html">Gossos potencialment perillosos</a></li><li><a href="centre-reconeixement-conductors/seguretat-privada.html">Seguretat privada</a></li></ul></div>
 </div>
-<div class="wrap legal"><span>© 2026 Mèdics Mollerussa · <a href="mutues.html">Mútues</a> · <a href="galetes.html">Política de galetes</a></span><span>JM Metges, SL · CIF B26882555 · C. de la Muralla, 2, 1a planta, 25230 Mollerussa</span></div>
+<div class="wrap legal"><span>© 2026 Mèdics Mollerussa · <a href="mutues.html">Mútues</a> · <a href="avis-legal.html">Avís legal</a> · <a href="privacitat.html">Privadesa</a> · <a href="galetes.html">Política de galetes</a></span><span>JM Metges, SL · CIF B26882555 · C. de la Muralla, 2, 1a planta, 25230 Mollerussa</span></div>
 </footer>
 <script src="assets/mutues.js"></script>
-<script src="assets/agenda.js"></script>
+<script src="assets/formulari.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
