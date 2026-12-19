@@ -261,3 +261,11 @@ footer{padding:48px max(5vw,16px) 24px}
 .pl-n path{fill:var(--ink)}.pl-n text{fill:var(--ink);font:600 14px Raleway,Arial,sans-serif}
 .pl-attr{fill:var(--soft);font:400 11px Raleway,Arial,sans-serif}
 @media (max-width:640px){.pl-big{font-size:34px;stroke-width:8px}.pl-st,.pl-sq-t{font-size:24px}.pl-name{font-size:30px}.pl-sub{display:none}.pl-attr{font-size:18px}.pl-n text{font-size:22px}}
+@media (min-width:901px) and (max-width:1180px){.bar{gap:14px;flex-wrap:nowrap}header nav{gap:4px 16px;font-size:14px;flex-wrap:nowrap;white-space:nowrap}.logo{height:36px;flex:none}.lang{padding:8px 12px;min-height:38px;white-space:nowrap}.hbtn{white-space:nowrap;padding-inline:16px}}
+.fab{display:none}
+@media (max-width:700px){
+.fab{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20}
+.fab a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:99px;text-decoration:none;font-weight:600;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14)}
+.fab a.wa{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+body{padding-bottom:84px}}
+@media print{.fab{display:none}}
