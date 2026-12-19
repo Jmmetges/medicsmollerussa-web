@@ -283,3 +283,4 @@ img{height:auto}
 .cform .radios label{display:inline-flex;width:auto;margin:0;gap:8px;align-items:center;font-size:16px}
 .cform .radios input,.cform .chk input{width:1.15rem;height:1.15rem;min-height:0;padding:0;margin:0;flex:none;box-shadow:none;border-radius:50%}
 .cform .chk input{border-radius:4px}
+input:disabled{opacity:.45;cursor:not-allowed}

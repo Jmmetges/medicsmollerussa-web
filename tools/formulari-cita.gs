@@ -84,7 +84,9 @@ function consentiment(p) {
   const net = k => String(p[k] || '').trim().slice(0, 200);
   const email = net('email');
   const menor = net('menor') === 'si';
-  if (!net('nom') || !net('dni') || !net('naixement') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resposta({ ok: false, error: 'falten camps' });
+  const senseDni = menor && net('sense_dni') === 'si';
+  const dni = net('dni') || (senseDni ? 'sin DNI / NIE' : '');
+  if (!net('nom') || !dni || !net('naixement') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resposta({ ok: false, error: 'falten camps' });
   if (menor && (!net('tutor') || !net('tutor_dni'))) return resposta({ ok: false, error: 'falten dades del tutor' });
   const cache = CacheService.getScriptCache();
   const n = Number(cache.get('enviaments') || 0);
@@ -95,12 +97,13 @@ function consentiment(p) {
   const url = /^https:\/\/medicsmollerussa\.com\//.test(net('url')) ? net('url') : 'https://medicsmollerussa.com/consentiment-general/';
   const ara = new Date();
   const cos = (menor
-      ? 'Dn./a ' + net('tutor') + ' con DNI / NIE ' + net('tutor_dni') + ', como padre/madre/tutor legal de ' + net('nom') + ' con DNI / NIE ' + net('dni') + ', doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url
-      : 'Dn./a ' + net('nom') + ' con DNI / NIE ' + net('dni') + ' doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url)
+      ? 'Dn./a ' + net('tutor') + ' con DNI / NIE ' + net('tutor_dni') + ', como padre/madre/tutor legal de ' + net('nom') + (senseDni ? ' (sin DNI / NIE)' : ' con DNI / NIE ' + dni) + ', doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url
+      : 'Dn./a ' + net('nom') + ' con DNI / NIE ' + dni + ' doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url)
     + '\n\n' + CONSENT_TEXT[idioma]
     + '\n\nMenor de 16 años? ' + (menor ? 'Sí' : 'No')
     + '\n\nNombre y apellidos del padre/madre/tutor legal: ' + (menor ? net('tutor') : 'N/A')
     + '\nDNI / NIE del padre/madre/tutor legal: ' + (menor ? net('tutor_dni') : 'N/A')
+    + (menor ? '\nDNI / NIE del menor: ' + (senseDni ? 'No tiene' : dni) : '')
     + '\n\nFecha de nacimiento del paciente: ' + net('naixement')
     + '\nCorreo electrónico: ' + email
     + '\nIdioma del formulario: ' + (idioma === 'es' ? 'castellano' : 'catalán')
