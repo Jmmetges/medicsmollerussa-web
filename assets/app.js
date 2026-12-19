@@ -60,7 +60,14 @@ if (fm) {
     $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
   };
   sv.addEventListener('change', wach);
-  const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
+  const svh = $('svh'), fr = $('fr'), frBase = fr.innerHTML;
+  const frCrc = es ? ['Martes o jueves, de 18.30 a 20.30 h', 'Martes, de 18.30 a 20.30 h', 'Jueves, de 18.30 a 20.30 h'] : ['Dimarts o dijous, de 18.30 a 20.30 h', 'Dimarts, de 18.30 a 20.30 h', 'Dijous, de 18.30 a 20.30 h'];
+  const crch = () => {
+    const crc = sv.value === 'crc';
+    if (svh) svh.textContent = crc ? svh.dataset.crc : '';
+    if (crc && fr.dataset.crc !== '1') { fr.innerHTML = frCrc.map(x => '<option>' + x + '</option>').join(''); fr.dataset.crc = '1'; }
+    if (!crc && fr.dataset.crc === '1') { fr.innerHTML = frBase; fr.dataset.crc = ''; }
+  };
   const pre = new URLSearchParams(location.search).get('servei');
   if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
