@@ -52,16 +52,29 @@ if (fm) {
     as.value = [...as.options].some(o => o.value === prev) ? prev : '';
     ash.textContent = ls.length ? '' : (es ? 'Este servicio, por ahora, solo es privado.' : 'Aquest servei, de moment, només és privat.');
   };
+  const WA = (window.FORMULARI || {}).whatsapp || [];
+  const wach = () => {
+    const on = WA.includes(sv.value);
+    fm.classList.toggle('wa', on); $('wabox').hidden = !on;
+    if (on) {
+      const fr = es ? {lab: 'para hacerme una analítica', crc: 'en el centro de reconocimiento de conductores'} : {lab: 'per fer-me una analítica', crc: 'al centre de reconeixement de conductors'};
+      const txt = fr[sv.value] || (es ? 'para ' : 'per a ') + sv.options[sv.selectedIndex].text.toLowerCase();
+      $('wabtn').href = 'https://wa.me/34973711641?text=' + encodeURIComponent((es ? '¡Hola! Quisiera pedir cita ' : 'Hola! Voldria demanar cita ') + txt + '.');
+      $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
+    }
+  };
+  sv.addEventListener('change', wach);
   const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
   const pre = new URLSearchParams(location.search).get('servei');
   if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
-  sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch();
+  sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
   const val = id => { const e = $(id); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
   const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
   const F = window.FORMULARI || {};
   const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
   fm.addEventListener('submit', async e => {
     e.preventDefault();
+    if (WA.includes(sv.value)) return;
     const req = ['sv','nm','cg','dn','tl','as'].filter(id => !$(id).value.trim());
     if (req.length || !$('ac').checked) {
       $('er').hidden = false;
