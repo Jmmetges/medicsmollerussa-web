@@ -41,7 +41,10 @@ const CAMPS = [
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.web) return resposta({ ok: true }); // camp parany: només l'omplen els robots
-  if (p.tipus === 'consentiment') return consentiment(p);
+  // Límit diari de correus de Gmail: si no en queden prou, el formulari ofereix WhatsApp o telèfon
+  if (MailApp.getRemainingDailyQuota() < (p.tipus === 'consentiment' ? 3 : 2)) return resposta({ ok: false, error: 'quota' });
+  try {
+    if (p.tipus === 'consentiment') return consentiment(p);
 
   const net = k => String(p[k] || '').trim().slice(0, 1500);
   const falten = ['servei', 'nom', 'cognoms', 'naixement', 'telefon', 'asseguradora'].filter(k => !net(k));
@@ -69,6 +72,9 @@ function doPost(e) {
     MailApp.sendEmail(DESTI, assumpte, text, opcions);
   }
   return resposta({ ok: true });
+  } catch (err) {
+    return resposta({ ok: false, error: String(err).slice(0, 200) });
+  }
 }
 
 // ---------- CONSENTIMENT INFORMAT (formulari /consentiment-general/) ----------
