@@ -60,25 +60,19 @@ if (fm) {
     $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
   };
   sv.addEventListener('change', wach);
-  const pr = $('pr'), prFirst = pr.options[0].outerHTML, espSel = $('esp'), espW = $('espw'); let PROF = [];
+  const espSel = $('esp'), espW = $('espw'); let PROF = [];
   const espOf = p => (es ? p.especialitat_es : p.especialitat_ca) || '';
   const espGen = () => sv.options[sv.selectedIndex].text + (es ? ' general' : ' general');
   const profs = () => PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value));
   const esps = () => { const ls = profs(), sp = [...new Set(ls.map(espOf).filter(Boolean))]; return ls.some(p => !espOf(p)) && sp.length ? [espGen(), ...sp] : (sp.length > 1 ? sp : []); };
-  const prof = () => {
-    const prev = pr.value, e2 = espW.hidden ? '' : espSel.value;
-    pr.innerHTML = prFirst + profs().filter(p => !e2 || (e2 === espGen() ? !espOf(p) : espOf(p) === e2)).map(p => '<option>' + p.nom + '</option>').join('');
-    pr.value = [...pr.options].some(o => o.value === prev) ? prev : 'any';
-  };
   const espFill = () => {
     const ls = esps(), prev = espSel.value;
     espW.hidden = !ls.length;
     espSel.innerHTML = ls.map(x => '<option>' + x + '</option>').join('');
     if (ls.includes(prev)) espSel.value = prev;
-    prof();
   };
   fetch('/dades/quadre.json').then(r => r.json()).then(d => { PROF = d.professionals || []; espFill(); }).catch(() => {});
-  sv.addEventListener('change', espFill); espSel.addEventListener('change', prof);
+  sv.addEventListener('change', espFill);
   const svh = $('svh'), fr = $('fr'), frBase = fr.innerHTML;
   const frCrc = es ? ['Martes o jueves, de 18.30 a 20.30 h', 'Martes, de 18.30 a 20.30 h', 'Jueves, de 18.30 a 20.30 h'] : ['Dimarts o dijous, de 18.30 a 20.30 h', 'Dimarts, de 18.30 a 20.30 h', 'Dijous, de 18.30 a 20.30 h'];
   const crch = () => {
@@ -102,8 +96,8 @@ if (fm) {
       $(req[0] || 'ac').focus(); $('ok').hidden = true; $('env').hidden = true; return;
     }
     $('er').hidden = true;
-    const ids = ['sv','nm','cg','dn','tl','em','as','pr','fr','mt'];
-    const lb = es ? ['Servicio','Nombre','Apellidos','Fecha de nacimiento','Teléfono','Email','Aseguradora','Profesional','Preferencia','Motivo'] : ['Servei','Nom','Cognoms','Data de naixement','Telèfon','Email','Asseguradora','Professional','Preferència','Motiu'];
+    const ids = ['sv','nm','cg','dn','tl','em','as','fr','mt'];
+    const lb = es ? ['Servicio','Nombre','Apellidos','Fecha de nacimiento','Teléfono','Email','Aseguradora','Preferencia','Motivo'] : ['Servei','Nom','Cognoms','Data de naixement','Telèfon','Email','Asseguradora','Preferència','Motiu'];
     const txt = ids.map((id, i) => lb[i] + ': ' + (val(id) || '—')).join('\n');
     $('sum').textContent = txt;
     const fallback = sent => {
@@ -119,7 +113,7 @@ if (fm) {
     }
     $('wal').href = 'https://wa.me/34973711641';
     if (!F.url) return fallback();
-    const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','professional','preferencia','motiu'];
+    const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','preferencia','motiu'];
     const body = new URLSearchParams();
     keys.forEach((k, i) => body.append(k, val(ids[i])));
     body.append('codi', sv.value);
