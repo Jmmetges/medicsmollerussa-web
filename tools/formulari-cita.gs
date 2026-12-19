@@ -75,6 +75,8 @@ function doPost(e) {
 // Mateix format que els correus de jmmetges.com: l'arxivat en PDF a INFOMED fa servir l'assumpte «… acepta consentimiento informado».
 const CONSENT_CENTRE = 'recepcio@jmmetges.com,jmmetges@jmmetges.com';
 const CONSENT_REPLY = 'jmmetges@jmmetges.com';
+// Enllaç per deixar una ressenya a Google (canvia'l per l'enllaç «Demana ressenyes» del Perfil d'empresa de Google)
+const RESSENYA_URL = 'https://www.google.com/maps?cid=18387144494218444426';
 const CONSENT_TEXT = {
   "ca": "CONSENTIMENT INFORMAT\n\nReglament (UE) 2016/679 general de protecció de dades i Llei orgànica 3/2018 de protecció de dades personals i garantia dels drets digitals\n\nResponsable del tractament\nLes dades personals que ens facilites s'incorporen al tractament anomenat PACIENTS, el responsable del qual és JM METGES, SL (Mèdics Mollerussa), amb CIF B26882555 i domicili al C/ Muralla, 2, 1a planta, 25230 Mollerussa (Lleida). Pots contactar amb el responsable al telèfon 973 71 16 41 o al correu electrònic jmmetges@jmmetges.com.\n\nDelegat de Protecció de Dades\nAUDINNOVA, SL, amb NIF B25644543 i domicili a Cristòfol de Boleda, 16, 25006 Lleida. Telèfon de contacte: 973 12 27 95. Correu electrònic: dpo@2-care.es.\n\nFinalitat del tractament\nLa prestació de serveis mèdics i de cura de la salut, inclosos el seguiment i les revisions mèdiques. Les dades que ens facilitis durant la consulta es tractaran per prestar-te els serveis sol·licitats i gestionar adequadament la teva atenció sanitària. També farem servir les teves dades de contacte per comunicar-nos amb tu per qualsevol mitjà disponible (trucada, SMS, WhatsApp o correu electrònic) per recordar-te i confirmar-te les visites.\n\nTermini de conservació\nLa documentació clínica es conserva en condicions que en garanteixen el manteniment correcte i la seguretat durant el temps adequat per a la teva assistència i, com a mínim, quinze anys des de la data de l'alta de cada procés assistencial, d'acord amb la Llei 21/2000 de Catalunya i la Llei 41/2002, bàsica reguladora de l'autonomia del pacient.\n\nDecisions automatitzades i elaboració de perfils\nNo es prenen decisions automatitzades ni s'elaboren perfils.\n\nBase jurídica del tractament\nEl consentiment exprés de la persona interessada i les obligacions legals del centre en matèria d'assistència sanitària i documentació clínica.\n\nOrigen de les dades i destinataris\nLes dades provenen de la mateixa persona interessada o del seu representant legal. Es podran comunicar als laboratoris col·laboradors per fer-hi anàlisis, a la teva mútua o asseguradora per a la gestió i facturació dels serveis, a la DGT o a altres administracions en el cas dels certificats del centre de reconeixement de conductors, i en els altres casos previstos per la llei.\n\nTransferències internacionals\nNo es fan transferències internacionals de dades, llevat de les que es puguin derivar de l'ús de proveïdors tecnològics (serveis de correu electrònic o de missatgeria), que es fan amb les garanties previstes al Reglament general de protecció de dades.\n\nDrets de les persones interessades\nQualsevol persona té dret a saber si tractem dades personals que li concerneixen. Pots accedir a les teves dades, demanar que es rectifiquin les inexactes o que se suprimeixin quan, entre altres motius, ja no siguin necessàries per a les finalitats per a les quals es van recollir. En determinades circumstàncies pots demanar la limitació del tractament, i en aquest cas només les conservarem per a l'exercici o la defensa de reclamacions. Per motius relacionats amb la teva situació particular, pots oposar-te al tractament, i deixarem de tractar les dades llevat de motius legítims imperiosos o per a l'exercici o la defensa de possibles reclamacions. Pots exercir els teus drets escrivint a jmmetges@jmmetges.com, amb l'assumpte «Drets Llei Protecció de Dades» i una còpia del DNI o NIE, i tens dret a presentar una reclamació davant l'Agència Espanyola de Protecció de Dades (www.aepd.es).",
   "es": "CONSENTIMIENTO INFORMADO\n\nReglamento (UE) 2016/679 general de protección de datos y Ley Orgánica 3/2018 de protección de datos personales y garantía de los derechos digitales\n\nResponsable del tratamiento\nLos datos personales que nos proporciona se incorporan al tratamiento denominado PACIENTES, cuyo responsable es JM METGES, SL (Mèdics Mollerussa), con CIF B26882555 y domicilio en C/ Muralla, 2, 1.ª planta, 25230 Mollerussa (Lleida). Puede contactar con el responsable en el teléfono 973 71 16 41 o en el correo electrónico jmmetges@jmmetges.com.\n\nDelegado de Protección de Datos\nAUDINNOVA, SL, con NIF B25644543 y domicilio en Cristòfol de Boleda, 16, 25006 Lleida. Teléfono de contacto: 973 12 27 95. Correo electrónico: dpo@2-care.es.\n\nFinalidad del tratamiento\nLa prestación de servicios médicos y de cuidado de la salud, incluidos el seguimiento y las revisiones médicas. Los datos que nos facilite durante la consulta se tratarán para prestarle los servicios solicitados y gestionar adecuadamente su atención sanitaria. También usaremos sus datos de contacto para comunicarnos con usted por cualquier medio disponible (llamada, SMS, WhatsApp o correo electrónico) para recordarle y confirmarle sus visitas.\n\nPlazo de conservación\nLa documentación clínica se conserva en condiciones que garantizan su correcto mantenimiento y seguridad durante el tiempo adecuado para su asistencia y, como mínimo, quince años desde la fecha del alta de cada proceso asistencial, de acuerdo con la Ley 21/2000 de Cataluña y la Ley 41/2002, básica reguladora de la autonomía del paciente.\n\nDecisiones automatizadas y elaboración de perfiles\nNo se toman decisiones automatizadas ni se elaboran perfiles.\n\nBase jurídica del tratamiento\nEl consentimiento expreso del interesado y las obligaciones legales del centro en materia de asistencia sanitaria y documentación clínica.\n\nOrigen de los datos y destinatarios\nLos datos provienen del propio interesado o de su representante legal. Podrán comunicarse a los laboratorios colaboradores para la realización de análisis, a su mutua o aseguradora para la gestión y facturación de los servicios, a la DGT u otras administraciones en el caso de los certificados del centro de reconocimiento de conductores, y en los demás casos previstos por la ley.\n\nTransferencias internacionales\nNo se realizan transferencias internacionales de datos, salvo las que puedan derivarse del uso de proveedores tecnológicos (servicios de correo electrónico o de mensajería), que se realizan con las garantías previstas en el Reglamento general de protección de datos.\n\nDerechos de los interesados\nCualquier persona tiene derecho a saber si tratamos datos personales que le conciernen. Puede acceder a sus datos, pedir que se rectifiquen los inexactos o que se supriman cuando, entre otros motivos, ya no sean necesarios para los fines para los que se recogieron. En determinadas circunstancias puede pedir la limitación del tratamiento, en cuyo caso solo los conservaremos para el ejercicio o la defensa de reclamaciones. Por motivos relacionados con su situación particular, puede oponerse al tratamiento, y dejaremos de tratar los datos salvo por motivos legítimos imperiosos o para el ejercicio o la defensa de posibles reclamaciones. Puede ejercer sus derechos escribiendo a jmmetges@jmmetges.com, con el asunto «Derechos Ley Protección de Datos» y una copia de su DNI o NIE, y tiene derecho a presentar una reclamación ante la Agencia Española de Protección de Datos (www.aepd.es)."
@@ -112,13 +114,80 @@ function consentiment(p) {
     + '\nURL de la pàgina: ' + url;
 
   MailApp.sendEmail(CONSENT_CENTRE, net('nom') + ' acepta consentimiento informado', cos, { name: 'Mèdics Mollerussa', replyTo: CONSENT_REPLY });
-  const intro = idioma === 'es'
-    ? 'Hola,\n\nEsta es la copia del consentimiento informado que has aceptado en la web de Mèdics Mollerussa. Guárdala para tu registro. Si tienes cualquier duda, llámanos al 973 71 16 41.\n\n'
-    : 'Hola,\n\nAquesta és la còpia del consentiment informat que has acceptat al web de Mèdics Mollerussa. Guarda-la per al teu registre. Si tens qualsevol dubte, truca\'ns al 973 71 16 41.\n\n';
-  MailApp.sendEmail(email, idioma === 'es' ? 'Copia de tu consentimiento informado · Mèdics Mollerussa' : 'Còpia del teu consentiment informat · Mèdics Mollerussa',
-    intro + cos + '\n\nMèdics Mollerussa · JM Metges, SL\nC/ Muralla, 2, 1.ª planta · 25230 Mollerussa (Lleida) · Tel. 973 71 16 41',
-    { name: 'Mèdics Mollerussa', replyTo: CONSENT_REPLY });
+  correuPacient({ idioma, email, nom: net('nom'), dni, senseDni, naixement: net('naixement'), menor, tutor: net('tutor'), tutorDni: net('tutor_dni'), ara, url });
   return resposta({ ok: true });
+}
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/** Correu al pacient: text amable, PDF del consentiment adjunt i petició de ressenya. */
+function correuPacient(d) {
+  const es = d.idioma === 'es';
+  const quan = Utilities.formatDate(d.ara, 'Europe/Madrid', 'dd/MM/yyyy HH:mm') + ' h';
+  const nomPila = d.nom.split(/\s+/)[0];
+  const L = es ? {
+    subj: 'Tu consentimiento informado · Mèdics Mollerussa', hola: 'Hola, ' + nomPila + ':',
+    gracies: 'Gracias por rellenar el consentimiento informado. Te adjuntamos el documento firmado en PDF para que lo tengas guardado.',
+    pac: 'Paciente', data: 'Firmado el', dubtes: 'Si tienes cualquier duda, llámanos al 973 71 16 41 o escríbenos por WhatsApp.',
+    ress: 'Cuando hayas venido, si te hemos atendido bien, nos ayudaría mucho que nos dejaras una reseña en Google. Solo es un minuto.',
+    boto: 'Deja tu reseña en Google', adeu: 'Hasta pronto,', equip: 'El equipo de Mèdics Mollerussa',
+    pdf: 'Consentimiento informado', declara: 'Declaración', dades: 'Datos', tut: 'Padre, madre o tutor legal', naix: 'Fecha de nacimiento', sense: 'no tiene DNI ni NIE',
+    acc: 'Aceptado por vía electrónica en', fitxer: 'Consentimiento informado'
+  } : {
+    subj: 'El teu consentiment informat · Mèdics Mollerussa', hola: 'Hola, ' + nomPila + ',',
+    gracies: "Gràcies per omplir el consentiment informat. T'adjuntem el document signat en PDF perquè el tinguis guardat.",
+    pac: 'Pacient', data: 'Signat el', dubtes: "Si tens qualsevol dubte, truca'ns al 973 71 16 41 o escriu-nos per WhatsApp.",
+    ress: "Quan hagis vingut, si t'hem atès bé, ens ajudaria molt que ens deixessis una ressenya a Google. Només és un minut.",
+    boto: 'Deixa la teva ressenya a Google', adeu: 'Fins aviat,', equip: "L'equip de Mèdics Mollerussa",
+    pdf: 'Consentiment informat', declara: 'Declaració', dades: 'Dades', tut: 'Pare, mare o tutor legal', naix: 'Data de naixement', sense: 'no té DNI ni NIE',
+    acc: 'Acceptat per via electrònica el', fitxer: 'Consentiment informat'
+  };
+  const peu = 'Mèdics Mollerussa · JM Metges, SL · C/ Muralla, 2, 1.ª planta · 25230 Mollerussa (Lleida) · Tel. 973 71 16 41 · medicsmollerussa.com';
+
+  // ---- PDF del consentiment ----
+  const blocs = CONSENT_TEXT[d.idioma].split('\n\n');
+  const seccions = blocs.slice(2).map(b => { const i = b.indexOf('\n'); return '<h3>' + esc(b.slice(0, i)) + '</h3><p>' + esc(b.slice(i + 1)) + '</p>'; }).join('');
+  const declara = d.menor
+    ? (es ? 'Yo, ' + d.tutor + ', con DNI / NIE ' + d.tutorDni + ', como padre, madre o tutor legal de ' + d.nom + (d.senseDni ? '' : ', con DNI / NIE ' + d.dni) + ', doy mi consentimiento expreso de acuerdo con lo expuesto en este documento.'
+          : 'Jo, ' + d.tutor + ', amb DNI / NIE ' + d.tutorDni + ', com a pare, mare o tutor legal de ' + d.nom + (d.senseDni ? '' : ', amb DNI / NIE ' + d.dni) + ", dono el meu consentiment exprés d'acord amb el que s'exposa en aquest document.")
+    : (es ? 'Yo, ' + d.nom + ', con DNI / NIE ' + d.dni + ', doy mi consentimiento expreso de acuerdo con lo expuesto en este documento.'
+          : 'Jo, ' + d.nom + ', amb DNI / NIE ' + d.dni + ", dono el meu consentiment exprés d'acord amb el que s'exposa en aquest document.");
+  const fila = (k, v) => '<tr><td class="k">' + esc(k) + '</td><td>' + esc(v) + '</td></tr>';
+  const pdfHtml = '<html><head><meta charset="utf-8"><style>'
+    + 'body{font-family:Arial,sans-serif;color:#3f3b36;font-size:10.5pt;line-height:1.45;margin:28px 34px}'
+    + '.marca{font-size:18pt;color:#66615A;border-left:5px solid #B4CDC5;padding-left:10px;margin-bottom:18px}.marca small{display:block;font-size:9pt;color:#66615A}'
+    + 'h1{font-size:16pt;margin:0 0 2px}.sub{font-size:9pt;color:#66615A;margin:0 0 16px}h2{font-size:12pt;margin:18px 0 6px;color:#4f7a6c}h3{font-size:10.5pt;margin:12px 0 3px}p{margin:0 0 6px}'
+    + 'table{border-collapse:collapse;width:100%;margin-bottom:6px}td{padding:5px 8px;border-bottom:1px solid #CDE1DA;vertical-align:top}td.k{width:38%;color:#66615A}'
+    + '.decl{background:#F1F5F4;border-left:4px solid #B4CDC5;padding:10px 12px;margin:8px 0 4px}.peu{margin-top:22px;font-size:8.5pt;color:#66615A;border-top:1px solid #CDE1DA;padding-top:8px}'
+    + '</style></head><body>'
+    + '<div class="marca">mèdics mollerussa<small>JM Metges, SL · CIF B26882555</small></div>'
+    + '<h1>' + esc(blocs[0]) + '</h1><p class="sub">' + esc(blocs[1]) + '</p>'
+    + '<h2>' + L.dades + '</h2><table>' + fila(L.pac, d.nom) + fila('DNI / NIE', d.senseDni ? L.sense : d.dni) + fila(L.naix, d.naixement)
+    + (d.menor ? fila(L.tut, d.tutor + ' · DNI / NIE ' + d.tutorDni) : '') + fila(L.acc, quan) + fila('Web', d.url) + '</table>'
+    + '<h2>' + L.declara + '</h2><div class="decl">' + esc(declara) + '</div>'
+    + '<h2>' + L.pdf + '</h2>' + seccions
+    + '<div class="peu">' + esc(peu) + '</div></body></html>';
+  const pdf = Utilities.newBlob(pdfHtml, 'text/html', 'consentiment.html').getAs('application/pdf')
+    .setName(L.fitxer + ' - ' + d.nom.replace(/[\\/:*?"<>|]/g, '') + '.pdf');
+
+  // ---- Correu ----
+  const html = '<div style="font-family:Raleway,Arial,sans-serif;color:#3f3b36;font-size:15px;line-height:1.55;max-width:560px">'
+    + '<p style="font-size:17px;margin:0 0 14px">' + esc(L.hola) + '</p>'
+    + '<p style="margin:0 0 16px">' + esc(L.gracies) + '</p>'
+    + '<div style="background:#F1F5F4;border-left:4px solid #B4CDC5;border-radius:6px;padding:12px 16px;margin:0 0 18px">'
+    + '<div><span style="color:#66615A">' + L.pac + ':</span> <b>' + esc(d.nom) + '</b></div>'
+    + '<div><span style="color:#66615A">' + L.data + ':</span> ' + quan + '</div></div>'
+    + '<p style="margin:0 0 22px">' + esc(L.dubtes) + '</p>'
+    + '<div style="border-top:1px solid #CDE1DA;padding-top:18px;margin:0 0 22px">'
+    + '<p style="margin:0 0 12px">⭐ ' + esc(L.ress) + '</p>'
+    + '<a href="' + RESSENYA_URL + '" style="display:inline-block;background:#3f3b36;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:99px;font-weight:600">' + esc(L.boto) + '</a></div>'
+    + '<p style="margin:0">' + esc(L.adeu) + '<br><b>' + esc(L.equip) + '</b></p>'
+    + '<div style="margin-top:24px;border-left:4px solid #B4CDC5;padding-left:10px;color:#66615A;font-size:13px">'
+    + '<b style="font-size:15px">Mèdics Mollerussa</b><br>JM Metges, SL<br>C/ Muralla, 2, 1.ª planta<br>25230 Mollerussa (Lleida)<br>Tel. 973 71 16 41<br>'
+    + '<a href="https://medicsmollerussa.com" style="color:#66615A;text-decoration:underline;text-decoration-color:#B4CDC5">medicsmollerussa.com</a></div></div>';
+  const text = L.hola + '\n\n' + L.gracies + '\n\n' + L.pac + ': ' + d.nom + '\n' + L.data + ': ' + quan + '\n\n' + L.dubtes
+    + '\n\n' + L.ress + '\n' + RESSENYA_URL + '\n\n' + L.adeu + '\n' + L.equip + '\n\n' + peu;
+  MailApp.sendEmail(d.email, L.subj, text, { htmlBody: html, attachments: [pdf], name: 'Mèdics Mollerussa', replyTo: CONSENT_REPLY });
 }
 
 function doGet() {
