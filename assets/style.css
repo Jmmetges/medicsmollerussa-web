@@ -284,3 +284,16 @@ img{height:auto}
 .cform .radios input,.cform .chk input{width:1.15rem;height:1.15rem;min-height:0;padding:0;margin:0;flex:none;box-shadow:none;border-radius:50%}
 .cform .chk input{border-radius:4px}
 input:disabled{opacity:.45;cursor:not-allowed}
+.csum{font-size:17px;line-height:1.6;margin:0 0 14px}
+details.ctext{margin:0 0 22px;border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--bg)}
+details.ctext summary{cursor:pointer;font-weight:500;color:var(--deep)}
+details.ctext[open] summary{margin-bottom:10px}
+#cfm.done > :not(#cok){display:none}
+.cdone{text-align:center;padding:18px 8px}
+.ctick{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--m622);color:var(--ink);font-size:40px;font-weight:600}
+.cdone h3{font-size:26px;margin:14px 0 6px}
+.cdone .cname{font-size:22px;font-weight:600;color:var(--ink);margin:0}
+.cdone .cwhen{font-size:18px;margin:4px 0 14px}
+.cpage .fab{display:none}
+.cpage body,.cpage{padding-bottom:0}
+@media (max-width:700px){.cpage .phero{padding-top:18px;padding-bottom:22px}.cpage .phero h1{font-size:32px}.cpage .pmono{display:none}}

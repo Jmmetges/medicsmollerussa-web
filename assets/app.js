@@ -183,6 +183,12 @@ if (f) {
   };
   const err = (msg, el) => { g('cer').hidden = false; g('cer').textContent = msg; if (el) el.focus(); };
   const btn = f.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const tablet = /[?&]tablet\b/.test(location.search); let timer;
+  const clear = () => { f.querySelectorAll('input').forEach(x => { if (x.type === 'checkbox' || x.type === 'radio') x.checked = false; else x.value = ''; }); tut.forEach(d => d.hidden = true); sdch(); };
+  const reset = () => { clearTimeout(timer); clear(); f.classList.remove('done'); g('cok').hidden = true; g('ccount').textContent = ''; document.querySelectorAll('#cok .cname,#cok .cwhen').forEach(x => x.textContent = ''); const d = g('text'); if (d) d.open = false; window.scrollTo({top: 0}); };
+  g('cnew').addEventListener('click', reset);
+  if (tablet) f.querySelectorAll('input').forEach(x => x.setAttribute('autocomplete', 'off'));
+  document.querySelectorAll('a[href="#text"]').forEach(x => x.addEventListener('click', () => { const d = g('text'); if (d) d.open = true; }));
   f.addEventListener('submit', async e => {
     e.preventDefault(); g('cok').hidden = true;
     const sd = menor() === 'si' && g('csd').checked;
@@ -206,9 +212,12 @@ if (f) {
       const r = await fetch(F.url, {method: 'POST', body});
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'error');
-      f.querySelectorAll('input').forEach(x => { if (x.type === 'checkbox' || x.type === 'radio') x.checked = false; else x.value = ''; });
-      tut.forEach(d => d.hidden = true); sdch();
-      g('cok').hidden = false; g('cok').scrollIntoView({block: 'nearest'});
+      const ara = new Date(), pad = n => String(n).padStart(2, '0');
+      document.querySelector('#cok .cname').textContent = g('cnm').value.trim();
+      document.querySelector('#cok .cwhen').textContent = pad(ara.getDate()) + '/' + pad(ara.getMonth() + 1) + '/' + ara.getFullYear() + ' · ' + pad(ara.getHours()) + ':' + pad(ara.getMinutes()) + ' h';
+      clear();
+      g('cok').hidden = false; f.classList.add('done'); window.scrollTo({top: f.getBoundingClientRect().top + scrollY - 140});
+      if (tablet) { let s = 20; const tick = () => { g('ccount').textContent = (es ? 'Se vaciará en ' : 'Es buidarà d\'aquí a ') + s + ' s'; if (s-- <= 0) reset(); else timer = setTimeout(tick, 1000); }; tick(); }
     } catch (er) {
       err(es ? 'No se ha podido enviar. Vuelve a intentarlo en unos minutos o llámanos al 973 71 16 41.' : 'No s\'ha pogut enviar. Torna-ho a provar d\'aquí a uns minuts o truca\'ns al 973 71 16 41.');
     } finally { btn.disabled = false; btn.textContent = btxt; }
