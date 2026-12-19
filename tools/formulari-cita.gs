@@ -72,7 +72,8 @@ function doPost(e) {
 }
 
 // ---------- CONSENTIMENT INFORMAT (formulari /consentiment-general/) ----------
-// Mateix format que els correus de jmmetges.com: l'arxivat en PDF a INFOMED fa servir l'assumpte «… acepta consentimiento informado».
+// Mateix format que els correus de jmmetges.com: la tasca d'arxivat a INFOMED busca l'assumpte «… acepta consentimiento informado»,
+// agafa el nom del pacient després de «Dn./a» i l'idioma del peu («Data:» = ca, «Fecha:» = es). No canviïs aquest format.
 const CONSENT_CENTRE = 'recepcio@jmmetges.com,jmmetges@jmmetges.com';
 const CONSENT_REPLY = 'jmmetges@jmmetges.com';
 // Enllaç per deixar una ressenya a Google (canvia'l per l'enllaç «Demana ressenyes» del Perfil d'empresa de Google)
@@ -98,9 +99,7 @@ function consentiment(p) {
   const idioma = net('idioma') === 'es' ? 'es' : 'ca';
   const url = /^https:\/\/medicsmollerussa\.com\//.test(net('url')) ? net('url') : 'https://medicsmollerussa.com/consentiment-general/';
   const ara = new Date();
-  const cos = (menor
-      ? 'Dn./a ' + net('tutor') + ' con DNI / NIE ' + net('tutor_dni') + ', como padre/madre/tutor legal de ' + net('nom') + (senseDni ? ' (sin DNI / NIE)' : ' con DNI / NIE ' + dni) + ', doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url
-      : 'Dn./a ' + net('nom') + ' con DNI / NIE ' + dni + ' doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url)
+  const cos = 'Dn./a ' + net('nom') + ' con DNI / NIE ' + dni + ' doy mi consentimiento expreso de acuerdo con lo expuesto en ' + url
     + '\n\n' + CONSENT_TEXT[idioma]
     + '\n\nMenor de 16 años? ' + (menor ? 'Sí' : 'No')
     + '\n\nNombre y apellidos del padre/madre/tutor legal: ' + (menor ? net('tutor') : 'N/A')
@@ -109,9 +108,9 @@ function consentiment(p) {
     + '\n\nFecha de nacimiento del paciente: ' + net('naixement')
     + '\nCorreo electrónico: ' + email
     + '\nIdioma del formulario: ' + (idioma === 'es' ? 'castellano' : 'catalán')
-    + '\n\n---\n\nData: ' + Utilities.formatDate(ara, 'Europe/Madrid', 'dd/MM/yyyy')
+    + '\n\n---\n\n' + (idioma === 'es' ? 'Fecha: ' : 'Data: ') + Utilities.formatDate(ara, 'Europe/Madrid', 'dd/MM/yyyy')
     + '\nHora: ' + Utilities.formatDate(ara, 'Europe/Madrid', 'HH:mm')
-    + '\nURL de la pàgina: ' + url;
+    + '\n' + (idioma === 'es' ? 'URL de la página: ' : 'URL de la pàgina: ') + url;
 
   MailApp.sendEmail(CONSENT_CENTRE, net('nom') + ' acepta consentimiento informado', cos, { name: 'Mèdics Mollerussa', replyTo: CONSENT_REPLY });
   correuPacient({ idioma, email, nom: net('nom'), dni, senseDni, naixement: net('naixement'), menor, tutor: net('tutor'), tutorDni: net('tutor_dni'), ara, url });
