@@ -60,6 +60,14 @@ if (fm) {
     $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
   };
   sv.addEventListener('change', wach);
+  const pr = $('pr'), prFirst = pr.options[0].outerHTML; let PROF = [];
+  const prof = () => {
+    const prev = pr.value;
+    pr.innerHTML = prFirst + PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value)).map(p => '<option>' + p.nom + '</option>').join('');
+    pr.value = [...pr.options].some(o => o.value === prev) ? prev : 'any';
+  };
+  fetch('/dades/quadre.json').then(r => r.json()).then(d => { PROF = d.professionals || []; prof(); }).catch(() => {});
+  sv.addEventListener('change', prof);
   const svh = $('svh'), fr = $('fr'), frBase = fr.innerHTML;
   const frCrc = es ? ['Martes o jueves, de 18.30 a 20.30 h', 'Martes, de 18.30 a 20.30 h', 'Jueves, de 18.30 a 20.30 h'] : ['Dimarts o dijous, de 18.30 a 20.30 h', 'Dimarts, de 18.30 a 20.30 h', 'Dijous, de 18.30 a 20.30 h'];
   const crch = () => {
