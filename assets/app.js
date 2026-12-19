@@ -55,17 +55,41 @@ if (fm) {
   const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch();
   const val = id => { const e = $(id); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
-  fm.addEventListener('submit', e => {
+  const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const F = window.FORMULARI || {};
+  const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
+  fm.addEventListener('submit', async e => {
     e.preventDefault();
     const req = ['sv','nm','cg','dn','tl','as'].filter(id => !$(id).value.trim());
-    if (req.length) { $('er').hidden = false; $('er').textContent = es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.'; $(req[0]).focus(); $('ok').hidden = true; return; }
+    if (req.length || !$('ac').checked) {
+      $('er').hidden = false;
+      $('er').textContent = req.length ? (es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.') : (es ? 'Para enviar la solicitud, acepta la política de privacidad.' : 'Per enviar la sol·licitud, accepta la política de privadesa.');
+      $(req[0] || 'ac').focus(); $('ok').hidden = true; $('env').hidden = true; return;
+    }
     $('er').hidden = true;
+    const ids = ['sv','nm','cg','dn','tl','em','as','pr','fr','mt'];
     const lb = es ? ['Servicio','Nombre','Apellidos','Fecha de nacimiento','Teléfono','Email','Aseguradora','Profesional','Preferencia','Motivo'] : ['Servei','Nom','Cognoms','Data de naixement','Telèfon','Email','Asseguradora','Professional','Preferència','Motiu'];
-    const txt = ['sv','nm','cg','dn','tl','em','as','pr','fr','mt'].map((id, i) => lb[i] + ': ' + (val(id) || '—')).join('\n');
+    const txt = ids.map((id, i) => lb[i] + ': ' + (val(id) || '—')).join('\n');
     $('sum').textContent = txt;
-    const subj = (es ? 'Solicitud de cita web – ' : 'Sol·licitud de cita web – ') + val('sv') + ' – ' + val('nm') + ' ' + val('cg');
-    if ($('ml')) $('ml').href = 'mailto:' + fm.dataset.to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt);
-    $('ok').hidden = false; $('ok').scrollIntoView({block: 'nearest'});
+    const fallback = sent => {
+      $('okt').textContent = sent === false ? (es ? 'No se ha podido enviar. Envíanos la solicitud por WhatsApp' : 'No s\'ha pogut enviar. Envia\'ns la sol·licitud per WhatsApp') : (es ? 'Solicitud preparada, todavía no enviada' : 'Sol·licitud preparada, encara no enviada');
+      show('ok');
+    };
+    if (!F.url) return fallback();
+    const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','professional','preferencia','motiu'];
+    const body = new URLSearchParams();
+    keys.forEach((k, i) => body.append(k, val(ids[i])));
+    body.append('idioma', es ? 'es' : 'ca');
+    body.append('web', $('wb').value);
+    btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';
+    try {
+      const r = await fetch(F.url, {method: 'POST', body});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'error');
+      fm.querySelectorAll('input,textarea').forEach(x => { if (x.type === 'checkbox') x.checked = false; else x.value = ''; });
+      show('env');
+    } catch (err) { fallback(false); }
+    finally { btn.disabled = false; btn.textContent = btxt; }
   });
   $('cp').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('sum').textContent); $('cp').textContent = es ? 'Texto copiado' : 'Text copiat'; }

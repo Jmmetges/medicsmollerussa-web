@@ -28,7 +28,7 @@
 <div><div class="online"><h2 class="h3">Agenda en línia</h2><p>La manera més ràpida: tria servei, professional i hora, i rebràs la confirmació a l'instant.</p><a class="btn" id="aoopen" href="https://jmmetges.com/demana-cita/">Obre l'agenda en línia</a></div>
 <p class="muted">Alguns professionals encara no tenen agenda en línia. En aquest cas, o si l'agenda no et carrega, envia'ns la sol·licitud amb el formulari i et trucarem per confirmar el dia i l'hora.</p>
 <p class="muted">També ens pots trucar o escriure per WhatsApp al <a href="tel:+34973711641"><b>973 71 16 41</b></a>.</p></div>
-<form id="fm" novalidate data-to="">
+<form id="fm" novalidate>
 <div class="f full"><label for="sv">Servei *</label><select id="sv" required><option value="">Tria un servei</option><option value="fam">Medicina de família</option><option value="ped">Pediatria</option><option value="inf">Infermeria</option><option value="lab">Analítiques</option><option value="fis">Fisioteràpia</option><option value="fri">Fisioteràpia respiratòria infantil</option><option value="psi">Psicologia</option><option value="pod">Podologia</option><option value="nut">Nutrició</option><option value="est">Medicina estètica</option><option value="esp">Revisions esportives</option><option value="tel">Telemedicina</option><option value="crc">Centre de reconeixement de conductors</option></select><small id="svh" class="muted small" data-crc="Horari del centre de reconeixement de conductors: dimarts i dijous, de 18.30 a 20.30 h."></small></div>
 <div class="aohint full" id="aohint" hidden><p>Aquest servei té <b>agenda en línia</b>: tria el dia i l'hora tu mateix i rebràs la confirmació a l'instant.</p><button class="btn sm" type="button" id="aohintbtn">Reserva a l'agenda en línia</button></div>
 <div class="f"><label for="nm">Nom *</label><input id="nm" autocomplete="given-name" required></div>
@@ -40,10 +40,10 @@
 <div class="f"><label for="pr">Professional (si en tens preferència)</label><input id="pr"></div>
 <div class="f"><label for="fr">Quan et va bé?</label><select id="fr"><option>Qualsevol moment</option><option>Matí (8–14 h)</option><option>Tarda (14–20 h)</option></select></div>
 <div class="f full"><label for="mt">Motiu de la consulta</label><textarea id="mt"></textarea></div>
-<p class="err" id="er" hidden></p>
-<div class="f full"><button class="btn" type="submit">Prepara la sol·licitud</button></div>
+<div class="hp" aria-hidden="true"><label for="wb">No omplis aquest camp</label><input id="wb" tabindex="-1" autocomplete="off"></div><div class="f full chk"><label><input type="checkbox" id="ac" required> <span>He llegit la <a href="privacitat.html">política de privadesa</a> i accepto que Mèdics Mollerussa tracti les meves dades, incloses les de salut que hi indiqui, per gestionar la cita. *</span></label></div><p class="err" id="er" hidden></p>
+<div class="f full"><button class="btn" type="submit">Envia la sol·licitud</button></div>
 <p class="note">Responsable: JM Metges, SL. Fem servir les teves dades només per gestionar la teva cita i atendre't. Pots exercir els teus drets a jmmetges@jmmetges.com. Més informació a la <a href="privacitat.html">política de privadesa</a>.</p>
-<div class="ok" id="ok" hidden><h3>Sol·licitud preparada, encara no enviada</h3><pre id="sum"></pre>
+<div class="ok" id="env" hidden><h3>Sol·licitud enviada</h3><p>L'hem rebuda correctament. Et trucarem per confirmar el dia i l'hora. Si és urgent, truca'ns al <a href="tel:+34973711641"><b>973 71 16 41</b></a>.</p></div><div class="ok" id="ok" hidden><h3 id="okt">Sol·licitud preparada, encara no enviada</h3><pre id="sum"></pre>
 <p class="small">Copia el text i envia'l per WhatsApp al <b>973 71 16 41</b>.</p>
 <div class="cta"><a class="btn sm" href="https://wa.me/34973711641">WhatsApp</a><button class="btn sm alt" type="button" id="cp">Copia el text</button></div></div>
 </form></div></section>
