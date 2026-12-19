@@ -94,6 +94,7 @@ if (fm) {
     const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','professional','preferencia','motiu'];
     const body = new URLSearchParams();
     keys.forEach((k, i) => body.append(k, val(ids[i])));
+    body.append('codi', sv.value);
     body.append('idioma', es ? 'es' : 'ca');
     body.append('web', $('wb').value);
     btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';

@@ -12,11 +12,23 @@
  *     Executa com a: Jo · Qui hi té accés: Qualsevol. Implementa.
  *  4. Copia l'URL de l'aplicació web (acaba en /exec) i posa-la a assets/formulari.js (FORMULARI.url).
  *
- * Si canvies aquest codi: Implementa > Gestiona les implementacions > edita > Versió nova.
+ * Si canvies aquest codi: Implementa > Gestiona les implementacions > edita (llapis) > Versió: Versió nova > Implementa.
  * Així l'URL no canvia.
  */
 
-const DESTI = 'medicsmollerussa@gmail.com';
+const DESTI = 'medicsmollerussa@gmail.com'; // rep una còpia de totes les sol·licituds
+
+// Qui gestiona les cites de cada servei del formulari (codi del servei: adreça).
+// Els serveis que no hi són (o si falla el codi) només arriben a DESTI.
+const RESPONSABLES = {
+  fis: 'mortiga@jmmetges.com',                                // Fisioteràpia
+  psi: 'psicologia@jmmetges.com',                             // Psicologia
+  nut: 'Rosa <info@rosabe.com>',                              // Nutrició
+  est: 'Javier García Astorga <dr.garcia.astorga@gmail.com>', // Medicina estètica
+  esp: 'jmmetges@jmmetges.com',                               // Revisions esportives
+  rml: 'jmmetges@jmmetges.com',                               // Reconeixements mèdics laborals
+  tel: 'jmmetges@jmmetges.com'                                // Telemedicina
+};
 const MAX_PER_HORA = 30; // fre contra correu brossa
 
 const CAMPS = [
@@ -48,7 +60,13 @@ function doPost(e) {
   const opcions = { name: 'Web Mèdics Mollerussa' };
   if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(net('email'))) opcions.replyTo = net('email');
 
-  MailApp.sendEmail(DESTI, assumpte, text, opcions);
+  const responsable = RESPONSABLES[net('codi')];
+  if (responsable) {
+    opcions.cc = DESTI;
+    MailApp.sendEmail(responsable, assumpte, text, opcions);
+  } else {
+    MailApp.sendEmail(DESTI, assumpte, text, opcions);
+  }
   return resposta({ ok: true });
 }
 
