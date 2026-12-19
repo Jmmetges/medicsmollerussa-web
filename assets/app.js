@@ -163,3 +163,52 @@ const upd = () => { if (st) st.textContent = get() ? (es ? 'Ahora: mapa aceptado
 document.querySelector('[data-mapno]')?.addEventListener('click', () => { set(false); upd(); });
 upd();
 }
+
+/* Consentiment informat */
+{
+const f = document.getElementById('cfm');
+if (f) {
+  const g = id => document.getElementById(id), es = document.documentElement.lang === 'es';
+  const tut = [...document.querySelectorAll('[data-tutor]')];
+  const menor = () => (f.querySelector('input[name=cmenor]:checked') || {}).value || '';
+  f.querySelectorAll('input[name=cmenor]').forEach(r => r.addEventListener('change', () => tut.forEach(d => d.hidden = menor() !== 'si')));
+  const dniOk = v => {
+    v = v.toUpperCase().replace(/[\s.-]/g, '');
+    const m = v.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);
+    if (!m) return v.length >= 5; // passaport o document estranger
+    const n = Number(({X: '0', Y: '1', Z: '2'}[m[1]] || '') + m[2]);
+    return 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] === m[3];
+  };
+  const err = (msg, el) => { g('cer').hidden = false; g('cer').textContent = msg; if (el) el.focus(); };
+  const btn = f.querySelector('button[type=submit]'), btxt = btn.textContent;
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); g('cok').hidden = true;
+    const req = ['cnm', 'cdn', 'cdni', 'cem'].concat(menor() === 'si' ? ['ctn', 'ctd'] : []).filter(id => !g(id).value.trim());
+    if (req.length || !menor()) return err(es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.', req.length ? g(req[0]) : null);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('cem').value.trim())) return err(es ? 'Revisa el correo electrónico.' : 'Revisa el correu electrònic.', g('cem'));
+    if (!dniOk(g('cdni').value)) return err(es ? 'Revisa el DNI o NIE del paciente.' : 'Revisa el DNI o NIE del pacient.', g('cdni'));
+    if (menor() === 'si' && !dniOk(g('ctd').value)) return err(es ? 'Revisa el DNI o NIE del padre, madre o tutor.' : 'Revisa el DNI o NIE del pare, mare o tutor.', g('ctd'));
+    if (!g('cac').checked || !g('cap').checked) return err(es ? 'Para enviarlo, acepta el consentimiento informado y la política de privacidad.' : 'Per enviar-lo, accepta el consentiment informat i la política de privadesa.', g('cac').checked ? g('cap') : g('cac'));
+    g('cer').hidden = true;
+    const F = window.FORMULARI || {};
+    const body = new URLSearchParams({
+      tipus: 'consentiment', idioma: es ? 'es' : 'ca', web: g('cwb').value,
+      nom: g('cnm').value.trim(), naixement: g('cdn').value.split('-').reverse().join('/'),
+      dni: g('cdni').value.trim().toUpperCase(), email: g('cem').value.trim(), menor: menor(),
+      tutor: menor() === 'si' ? g('ctn').value.trim() : '', tutor_dni: menor() === 'si' ? g('ctd').value.trim().toUpperCase() : '',
+      url: location.origin + location.pathname
+    });
+    btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';
+    try {
+      const r = await fetch(F.url, {method: 'POST', body});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'error');
+      f.querySelectorAll('input').forEach(x => { if (x.type === 'checkbox' || x.type === 'radio') x.checked = false; else x.value = ''; });
+      tut.forEach(d => d.hidden = true);
+      g('cok').hidden = false; g('cok').scrollIntoView({block: 'nearest'});
+    } catch (er) {
+      err(es ? 'No se ha podido enviar. Vuelve a intentarlo en unos minutos o llámanos al 973 71 16 41.' : 'No s\'ha pogut enviar. Torna-ho a provar d\'aquí a uns minuts o truca\'ns al 973 71 16 41.');
+    } finally { btn.disabled = false; btn.textContent = btxt; }
+  });
+}
+}
