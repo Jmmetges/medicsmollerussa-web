@@ -63,7 +63,7 @@ if (fm) {
   const pr = $('pr'), prFirst = pr.options[0].outerHTML; let PROF = [];
   const prof = () => {
     const prev = pr.value;
-    pr.innerHTML = prFirst + PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value)).map(p => '<option>' + p.nom + '</option>').join('');
+    pr.innerHTML = prFirst + PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value)).map(p => '<option>' + p.nom + ((es ? p.especialitat_es : p.especialitat_ca) ? ' · ' + (es ? p.especialitat_es : p.especialitat_ca) : '') + '</option>').join('');
     pr.value = [...pr.options].some(o => o.value === prev) ? prev : 'any';
   };
   fetch('/dades/quadre.json').then(r => r.json()).then(d => { PROF = d.professionals || []; prof(); }).catch(() => {});

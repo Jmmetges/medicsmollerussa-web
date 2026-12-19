@@ -1,5 +1,5 @@
 {
-  "_ajuda": "Quadre mèdic. Per afegir, treure o canviar un professional, edita aquesta llista. serveis: fam, ped, inf, lab, fis, fri, psi, pod, nut, est, esp, tel, crc, rml. visible: false per amagar-lo sense esborrar-lo. colegiat: opcional.",
+  "_ajuda": "Quadre mèdic. Per afegir, treure o canviar un professional, edita aquesta llista. serveis: fam, ped, inf, lab, fis, fri, psi, pod, nut, est, esp, tel, crc, rml. visible: false per amagar-lo sense esborrar-lo. colegiat: opcional. especialitat_ca / especialitat_es: opcional, surt al costat del nom al formulari de cita.",
   "professionals": [
     {"nom": "Dr. Òscar Villanueva", "titol_ca": "Director mèdic · Medicina de família i reconeixement de conductors", "titol_es": "Director médico · Medicina de familia y reconocimiento de conductores", "serveis": [ "fam", "crc" ], "colegiat": "05402", "visible": true},
     {"nom": "Dr. Amós Villanueva", "titol_ca": "Metge · Reconeixement de conductors", "titol_es": "Médico · Reconocimiento de conductores", "serveis": [ "crc" ], "colegiat": "", "visible": true},
@@ -12,8 +12,8 @@
     {"nom": "Maria Escudero", "titol_ca": "Infermera", "titol_es": "Enfermera", "serveis": [ "inf" ], "colegiat": "5681", "visible": true},
     {"nom": "Maite Ortiga", "titol_ca": "Fisioterapeuta", "titol_es": "Fisioterapeuta", "serveis": [ "fis" ], "colegiat": "3722", "visible": true},
     {"nom": "Oriol Vila del Pozo", "titol_ca": "Fisioterapeuta", "titol_es": "Fisioterapeuta", "serveis": [ "fis" ], "colegiat": "", "visible": true},
-    {"nom": "Joaquim Jareño", "titol_ca": "Fisioterapeuta · Osteopatia", "titol_es": "Fisioterapeuta · Osteopatía", "serveis": [ "fis" ], "colegiat": "12079", "visible": true},
-    {"nom": "Elena Lafuente", "titol_ca": "Fisioterapeuta · Fisioteràpia respiratòria infantil", "titol_es": "Fisioterapeuta · Fisioterapia respiratoria infantil", "serveis": [ "fri" ], "colegiat": "10147", "visible": true},
+    {"nom": "Joaquim Jareño", "especialitat_ca": "Osteopatia", "especialitat_es": "Osteopatía", "titol_ca": "Fisioterapeuta · Osteopatia", "titol_es": "Fisioterapeuta · Osteopatía", "serveis": [ "fis" ], "colegiat": "12079", "visible": true},
+    {"nom": "Elena Lafuente", "especialitat_ca": "Fisioteràpia respiratòria infantil", "especialitat_es": "Fisioterapia respiratoria infantil", "titol_ca": "Fisioterapeuta · Fisioteràpia respiratòria infantil", "titol_es": "Fisioterapeuta · Fisioterapia respiratoria infantil", "serveis": [ "fis", "fri" ], "colegiat": "10147", "visible": true},
     {"nom": "Mercè Porta", "titol_ca": "Psicòloga · Reconeixement de conductors", "titol_es": "Psicóloga · Reconocimiento de conductores", "serveis": [ "psi", "crc" ], "colegiat": "29214", "visible": true},
     {"nom": "Montse Palacio", "titol_ca": "Psicòloga · Reconeixement de conductors", "titol_es": "Psicóloga · Reconocimiento de conductores", "serveis": [ "psi", "crc" ], "colegiat": "32432", "visible": true},
     {"nom": "Anna Maldonado", "titol_ca": "Psicòloga general sanitària", "titol_es": "Psicóloga general sanitaria", "serveis": [ "psi" ], "colegiat": "37150", "visible": true},
