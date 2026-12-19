@@ -60,14 +60,25 @@ if (fm) {
     $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
   };
   sv.addEventListener('change', wach);
-  const pr = $('pr'), prFirst = pr.options[0].outerHTML; let PROF = [];
+  const pr = $('pr'), prFirst = pr.options[0].outerHTML, espSel = $('esp'), espW = $('espw'); let PROF = [];
+  const espOf = p => (es ? p.especialitat_es : p.especialitat_ca) || '';
+  const espGen = () => sv.options[sv.selectedIndex].text + (es ? ' general' : ' general');
+  const profs = () => PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value));
+  const esps = () => { const ls = profs(), sp = [...new Set(ls.map(espOf).filter(Boolean))]; return ls.some(p => !espOf(p)) && sp.length ? [espGen(), ...sp] : (sp.length > 1 ? sp : []); };
   const prof = () => {
-    const prev = pr.value;
-    pr.innerHTML = prFirst + PROF.filter(p => p.visible !== false && (p.serveis || []).includes(sv.value)).map(p => '<option>' + p.nom + ((es ? p.especialitat_es : p.especialitat_ca) ? ' · ' + (es ? p.especialitat_es : p.especialitat_ca) : '') + '</option>').join('');
+    const prev = pr.value, e2 = espW.hidden ? '' : espSel.value;
+    pr.innerHTML = prFirst + profs().filter(p => !e2 || (e2 === espGen() ? !espOf(p) : espOf(p) === e2)).map(p => '<option>' + p.nom + '</option>').join('');
     pr.value = [...pr.options].some(o => o.value === prev) ? prev : 'any';
   };
-  fetch('/dades/quadre.json').then(r => r.json()).then(d => { PROF = d.professionals || []; prof(); }).catch(() => {});
-  sv.addEventListener('change', prof);
+  const espFill = () => {
+    const ls = esps(), prev = espSel.value;
+    espW.hidden = !ls.length;
+    espSel.innerHTML = ls.map(x => '<option>' + x + '</option>').join('');
+    if (ls.includes(prev)) espSel.value = prev;
+    prof();
+  };
+  fetch('/dades/quadre.json').then(r => r.json()).then(d => { PROF = d.professionals || []; espFill(); }).catch(() => {});
+  sv.addEventListener('change', espFill); espSel.addEventListener('change', prof);
   const svh = $('svh'), fr = $('fr'), frBase = fr.innerHTML;
   const frCrc = es ? ['Martes o jueves, de 18.30 a 20.30 h', 'Martes, de 18.30 a 20.30 h', 'Jueves, de 18.30 a 20.30 h'] : ['Dimarts o dijous, de 18.30 a 20.30 h', 'Dimarts, de 18.30 a 20.30 h', 'Dijous, de 18.30 a 20.30 h'];
   const crch = () => {
@@ -79,7 +90,7 @@ if (fm) {
   const pre = new URLSearchParams(location.search).get('servei');
   if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
-  const val = id => { const e = $(id); if (e.type === 'date' && e.value) return e.value.split('-').reverse().join('/'); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
+  const val = id => { const e = $(id); if (id === 'sv' && !$('espw').hidden && e.value) return e.options[e.selectedIndex].text + ' · ' + $('esp').value; if (e.type === 'date' && e.value) return e.value.split('-').reverse().join('/'); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
   const F = window.FORMULARI || {};
   const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
   fm.addEventListener('submit', async e => {

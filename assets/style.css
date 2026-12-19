@@ -270,3 +270,4 @@ footer{padding:48px max(5vw,16px) 24px}
 body{padding-bottom:84px}}
 @media print{.fab{display:none}}
 img{height:auto}
+[hidden]{display:none!important}
