@@ -12,6 +12,34 @@ import glob, html, json, re, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
+# ---------- mútues des de la taula (dades/mutues-serveis.csv, còpia de la fulla del Drive) ----------
+import csv
+COLS = {'medicina de familia': 'fam', 'pediatría': 'ped', 'enfermería': 'inf', 'analíticas': 'lab',
+        'fisioterapia': 'fis', 'fisioterapia respiratoria infantil': 'fri', 'psicología': 'psi', 'podología': 'pod',
+        'nutrición': 'nut', 'medicina estética': 'est', 'revisiones deportivas': 'esp', 'telemedicina': 'tel',
+        'centro de reconocimiento de conductores': 'crc'}
+ORDRE = ['fam', 'ped', 'inf', 'lab', 'fis', 'fri', 'psi', 'pod', 'nut', 'est', 'esp', 'tel', 'crc']
+if os.path.exists('dades/mutues-serveis.csv'):
+    rows = list(csv.reader(open('dades/mutues-serveis.csv', encoding='utf-8')))
+    cap = [COLS.get(c.strip().lower()) for c in rows[0]]
+    desc = [c for c in rows[0][1:] if c.strip().lower() not in COLS]
+    if desc: sys.exit('Columna desconeguda a dades/mutues-serveis.csv: ' + ', '.join(desc))
+    out = {k: [] for k in ORDRE}
+    for r in rows[1:]:
+        if not r or not r[0].strip() or len(r) < 2 or not any(x.strip() for x in r[1:]): continue
+        for k, v in zip(cap[1:], r[1:]):
+            v = v.strip()
+            if not k or not v or v.lower().startswith('no'): continue
+            via = re.search(r'v[ií]a\s+([^)]+)\)', v)
+            out[k].append(r[0].strip() + (' (a través de ' + via.group(1).strip() + ')' if via else ''))
+    q = lambda xs: '[' + ', '.join("'" + x.replace("'", "\\'") + "'" for x in xs) + ']'
+    open('assets/mutues.js', 'w', encoding='utf-8').write(
+        '/* MÚTUES PER SERVEI · NO EDITIS AQUEST FITXER\n'
+        '   Es genera sol a partir de dades/mutues-serveis.csv (còpia de la fulla «Mutuas y servicios» del Drive).\n'
+        '   Per canviar les mútues, edita aquell fitxer: una fila per mútua i «Sí» a cada servei que cobreix.\n'
+        '   Els serveis sense cap mútua només s\'atenen en privat. */\n'
+        'window.MUTUES = {\n' + ',\n'.join('  %s: %s' % (k, q(out[k])) for k in ORDRE) + '\n};\n')
+
 # ---------- dades ----------
 js = open('assets/mutues.js', encoding='utf-8').read()
 MUT = {}
