@@ -53,28 +53,22 @@ if (fm) {
     ash.textContent = ls.length ? '' : (es ? 'Este servicio, por ahora, solo es privado.' : 'Aquest servei, de moment, només és privat.');
   };
   const WA = (window.FORMULARI || {}).whatsapp || [];
+  const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const btwa = es ? 'Enviar la solicitud por WhatsApp' : 'Envia la sol·licitud per WhatsApp';
   const wach = () => {
-    const on = WA.includes(sv.value);
-    fm.classList.toggle('wa', on); $('wabox').hidden = !on;
-    if (on) {
-      const fr = es ? {lab: 'para hacerme una analítica', crc: 'en el centro de reconocimiento de conductores'} : {lab: 'per fer-me una analítica', crc: 'al centre de reconeixement de conductors'};
-      const txt = fr[sv.value] || (es ? 'para ' : 'per a ') + sv.options[sv.selectedIndex].text.toLowerCase();
-      $('wabtn').href = 'https://wa.me/34973711641?text=' + encodeURIComponent((es ? '¡Hola! Quisiera pedir cita ' : 'Hola! Voldria demanar cita ') + txt + '.');
-      $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
-    }
+    btn.textContent = WA.includes(sv.value) ? btwa : btxt;
+    $('ok').hidden = true; $('env').hidden = true; $('er').hidden = true;
   };
   sv.addEventListener('change', wach);
   const svh = $('svh'); const crch = () => { if (svh) svh.textContent = sv.value === 'crc' ? svh.dataset.crc : ''; };
   const pre = new URLSearchParams(location.search).get('servei');
   if (pre && [...sv.options].some(o => o.value === pre)) sv.value = pre;
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
-  const val = id => { const e = $(id); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
-  const btn = fm.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const val = id => { const e = $(id); if (e.type === 'date' && e.value) return e.value.split('-').reverse().join('/'); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
   const F = window.FORMULARI || {};
   const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
   fm.addEventListener('submit', async e => {
     e.preventDefault();
-    if (WA.includes(sv.value)) return;
     const req = ['sv','nm','cg','dn','tl','as'].filter(id => !$(id).value.trim());
     if (req.length || !$('ac').checked) {
       $('er').hidden = false;
@@ -90,6 +84,14 @@ if (fm) {
       $('okt').textContent = sent === false ? (es ? 'No se ha podido enviar. Envíanos la solicitud por WhatsApp' : 'No s\'ha pogut enviar. Envia\'ns la sol·licitud per WhatsApp') : (es ? 'Solicitud preparada, todavía no enviada' : 'Sol·licitud preparada, encara no enviada');
       show('ok');
     };
+    if (WA.includes(sv.value)) {
+      const url = 'https://wa.me/34973711641?text=' + encodeURIComponent((es ? '¡Hola! Quisiera pedir cita.' : 'Hola! Voldria demanar cita.') + '\n\n' + txt);
+      $('okt').textContent = es ? 'Pulsa «Enviar» en WhatsApp para que nos llegue la solicitud' : 'Prem «Enviar» a WhatsApp perquè ens arribi la sol·licitud';
+      $('wal').href = url; show('ok');
+      if (!window.open(url, '_blank')) location.href = url;
+      return;
+    }
+    $('wal').href = 'https://wa.me/34973711641';
     if (!F.url) return fallback();
     const keys = ['servei','nom','cognoms','naixement','telefon','email','asseguradora','professional','preferencia','motiu'];
     const body = new URLSearchParams();

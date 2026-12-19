@@ -240,6 +240,3 @@ footer{padding:48px max(5vw,16px) 24px}
 .chk label{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;line-height:1.45}
 .chk input{width:1.15rem;height:1.15rem;margin-top:.2rem;flex:none;accent-color:#66615A}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-#fm.wa > :not(.keep){display:none}
-.wabox{grid-column:1/-1;background:var(--m621);border-radius:20px;padding:18px 20px}
-.wabox p{margin:0 0 .9rem}

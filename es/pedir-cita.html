@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/style.css?v=20261219c">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "MedicalClinic", "@id": "https://medicsmollerussa.com/#centre", "name": "Mèdics Mollerussa", "alternateName": "JM Metges", "url": "https://medicsmollerussa.com/", "telephone": "+34973711641", "image": "https://medicsmollerussa.com/assets/og.png", "logo": "https://medicsmollerussa.com/assets/logo-color.png", "address": {"@type": "PostalAddress", "streetAddress": "C. de la Muralla, 2, 1a planta", "postalCode": "25230", "addressLocality": "Mollerussa", "addressRegion": "Lleida", "addressCountry": "ES"}, "geo": {"@type": "GeoCoordinates", "latitude": 41.6302611, "longitude": 0.8945035}, "hasMap": "https://www.google.com/maps/search/?api=1&query=41.6302611,0.8945035", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "20:00"}], "sameAs": ["https://www.instagram.com/jmmetges_mollerussa/", "https://jmmetges.com/"], "areaServed": [{"@type": "City", "name": "Mollerussa"}, {"@type": "AdministrativeArea", "name": "Pla d'Urgell"}], "isAcceptingNewPatients": true, "contactPoint": [{"@type": "ContactPoint", "telephone": "+34973711641", "contactType": "customer service", "availableLanguage": ["ca", "es"]}, {"@type": "ContactPoint", "telephone": "+34873406973", "contactType": "customer service", "availableLanguage": ["ca", "es"]}], "medicalSpecialty": ["PrimaryCare", "Pediatric", "Nursing", "Physiotherapy", "Podiatric", "DietNutrition"]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://medicsmollerussa.com/es/"}, {"@type": "ListItem", "position": 2, "name": "Pide cita", "item": "https://medicsmollerussa.com/es/pedir-cita.html"}]}</script>
 </head>
 <body>
@@ -28,7 +28,6 @@
 <p class="muted">También puedes escribirnos por WhatsApp al <a href="https://wa.me/34973711641"><b>973 71 16 41</b></a>. Respondemos los WhatsApp de 15 a 20 h.</p></div>
 <form id="fm" novalidate>
 <div class="f full keep"><label for="sv">Servicio *</label><select id="sv" required><option value="">Elige un servicio</option><option value="fam">Medicina de familia</option><option value="ped">Pediatría</option><option value="inf">Enfermería</option><option value="lab">Análisis clínicos</option><option value="fis">Fisioterapia</option><option value="fri">Fisioterapia respiratoria infantil</option><option value="psi">Psicología</option><option value="pod">Podología</option><option value="nut">Nutrición</option><option value="est">Medicina estética</option><option value="esp">Revisiones deportivas</option><option value="rml">Reconocimientos médicos laborales</option><option value="tel">Telemedicina</option><option value="crc">Centro de reconocimiento de conductores</option></select><small id="svh" class="muted small" data-crc="Horario del centro de reconocimiento de conductores: martes y jueves, de 18.30 a 20.30 h."></small></div>
-<div class="wabox full keep" id="wabox" hidden><p>Para este servicio, pide cita <b>por WhatsApp</b>: te respondemos de 15 a 20 h. También puedes llamarnos al <a href="tel:+34973711641">973 71 16 41</a>.</p><a class="btn" id="wabtn" href="https://wa.me/34973711641">Pide cita por WhatsApp</a></div>
 <div class="f"><label for="nm">Nombre *</label><input id="nm" autocomplete="given-name" required></div>
 <div class="f"><label for="cg">Apellidos *</label><input id="cg" autocomplete="family-name" required></div>
 <div class="f"><label for="dn">Fecha de nacimiento *</label><input id="dn" type="date" required></div>
@@ -43,7 +42,7 @@
 <p class="note">Responsable: JM Metges, SL. Usamos tus datos solo para gestionar tu cita y atenderte. Puedes ejercer tus derechos en jmmetges@jmmetges.com. Más información en la <a href="privacidad.html">política de privacidad</a>.</p>
 <div class="ok" id="env" hidden><h3>Solicitud enviada</h3><p>La hemos recibido correctamente. Te llamaremos para confirmar el día y la hora. Si es urgente, llámanos al <a href="tel:+34973711641"><b>973 71 16 41</b></a>.</p></div><div class="ok" id="ok" hidden><h3 id="okt">Solicitud preparada, todavía no enviada</h3><pre id="sum"></pre>
 <p class="small">Copia el texto y envíalo por WhatsApp al <b>973 71 16 41</b>.</p>
-<div class="cta"><a class="btn sm" href="https://wa.me/34973711641">WhatsApp</a><button class="btn sm alt" type="button" id="cp">Copiar el texto</button></div></div>
+<div class="cta"><a class="btn sm" id="wal" href="https://wa.me/34973711641">WhatsApp</a><button class="btn sm alt" type="button" id="cp">Copiar el texto</button></div></div>
 </form></div></section>
 </main>
 <footer>
@@ -55,8 +54,8 @@
 </div>
 <div class="wrap legal"><span>© 2026 Mèdics Mollerussa · <a href="mutuas.html">Mutuas</a> · <a href="aviso-legal.html">Aviso legal</a> · <a href="privacidad.html">Privacidad</a> · <a href="cookies.html">Política de cookies</a></span><span>JM Metges, SL · CIF B26882555 · C. de la Muralla, 2, 1a planta, 25230 Mollerussa</span></div>
 </footer>
-<script src="../assets/mutues.js"></script>
-<script src="../assets/formulari.js"></script>
-<script src="../assets/app.js"></script>
+<script src="../assets/mutues.js?v=20261219c"></script>
+<script src="../assets/formulari.js?v=20261219c"></script>
+<script src="../assets/app.js?v=20261219c"></script>
 </body>
 </html>
