@@ -240,7 +240,7 @@ footer{padding:48px max(5vw,16px) 24px}
 .chk label{display:flex;gap:.6rem;align-items:flex-start;font-weight:400;line-height:1.45}
 .chk input{width:1.15rem;height:1.15rem;margin-top:.2rem;flex:none;accent-color:#66615A}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.plano{grid-column:1/-1;margin:8px 0 0}
+.plano{grid-column:1/-1;margin:0 auto 8px;width:100%;max-width:880px}
 .plano svg{display:block;width:100%;height:auto;border-radius:24px}
 .plano figcaption{margin-top:12px;color:var(--soft);font-size:16px}
 .pl-bg{fill:var(--mint)}
