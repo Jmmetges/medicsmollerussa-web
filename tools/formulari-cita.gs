@@ -10,7 +10,7 @@
  *     Ha d'arribar un correu de prova a DESTI.
  *  3. Implementa > Implementació nova > Tipus: Aplicació web.
  *     Executa com a: Jo · Qui hi té accés: Qualsevol. Implementa.
- *  4. Copia l'URL de l'aplicació web (acaba en /exec) i posa-la a assets/agenda.js (FORMULARI.url).
+ *  4. Copia l'URL de l'aplicació web (acaba en /exec) i posa-la a assets/formulari.js (FORMULARI.url).
  *
  * Si canvies aquest codi: Implementa > Gestiona les implementacions > edita > Versió nova.
  * Així l'URL no canvia.
