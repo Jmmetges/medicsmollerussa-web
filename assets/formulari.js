@@ -10,5 +10,5 @@ window.FORMULARI = {
      crc centre de reconeixement de conductors
      Si en canvies algun, cal canviar també els botons de la pàgina del servei. */
   whatsapp: ['fam', 'ped', 'inf', 'lab', 'fri', 'pod', 'crc'],
-  url: 'https://script.google.com/macros/s/AKfycbzz3kW2mtTRGHXGhb2L3CQRg_QboyG7iw-4Jf0i1oOQeQsCo-dTeacpw-aVRvPG6BQ9/exec'
+  url: 'https://script.google.com/macros/s/AKfycbygzQnKffJ9A6BRjJSizIPtHtCcedjpacs7oUNzfTI3dmn-UDMEJFMd1BngXBL7uMqf/exec'
 };
