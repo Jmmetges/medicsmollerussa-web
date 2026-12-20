@@ -245,12 +245,17 @@ function prepararEstadistiques() {
   let r = full.getSheetByName('Resum');
   if (!r) r = full.insertSheet('Resum', 0);
   r.clear();
-  // Segons la configuració regional, el full separa els arguments amb «,» o amb «;»: es comprova i s'adapten les fórmules
-  const t = r.getRange('Z1');
-  t.setFormula('=SUM(1,2)'); SpreadsheetApp.flush();
-  const sep = t.getValue() === 3 ? ',' : ';';
-  t.clearContent();
-  const fx = f => sep === ',' ? f : f.replace(/("[^"]*")|,/g, (m, cometes) => cometes || ';');
+  // Segons la configuració regional, el full separa els arguments amb «,» o amb «;».
+  // Cada fórmula es prova amb «,» i, si dona error d'anàlisi, es torna a escriure amb «;».
+  const ambPuntIComa = f => f.replace(/("[^"]*")|,/g, (m, cometes) => cometes || ';');
+  const posa = (cel, f) => {
+    if (f.charAt(0) !== '=') { cel.setValue(f); return; }
+    cel.setFormula(f); SpreadsheetApp.flush();
+    if (/^#ERROR/.test(cel.getDisplayValue())) {
+      cel.setFormula(ambPuntIComa(f)); SpreadsheetApp.flush();
+      if (/^#ERROR/.test(cel.getDisplayValue())) Logger.log('Fórmula amb error a ' + cel.getA1Notation() + ': ' + f);
+    }
+  };
   const d30 = '"&TEXT(TODAY()-29,"yyyy-mm-dd")&"';
   const q = sel => '=IFERROR(QUERY(Visites!A2:G,"' + sel + '",0),"Encara no hi ha dades")';
   r.getRange('A1').setValue('Visites de medicsmollerussa.com').setFontSize(16).setFontWeight('bold').setFontColor('#66615A');
@@ -259,9 +264,9 @@ function prepararEstadistiques() {
   const per = [['Avui', 'TODAY()'], ['Últims 7 dies', 'TODAY()-6'], ['Últims 30 dies', 'TODAY()-29'], ['Aquest mes', 'EOMONTH(TODAY(),-1)+1']];
   per.forEach(([nom, des], i) => {
     const f = i + 5;
-    r.getRange(f, 1, 1, 3).setFormulas([[nom, '=COUNTIFS(Visites!A2:A,">="&' + des + ',Visites!G2:G,"Sí")', '=COUNTIFS(Visites!A2:A,">="&' + des + ')'].map(fx)]);
+    [nom, '=COUNTIFS(Visites!A2:A,">="&' + des + ',Visites!G2:G,"Sí")', '=COUNTIFS(Visites!A2:A,">="&' + des + ')'].forEach((x, c) => posa(r.getRange(f, c + 1), x));
   });
-  r.getRange(9, 1, 1, 3).setFormulas([['Total', '=COUNTIF(Visites!G2:G,"Sí")', '=COUNTA(Visites!A2:A)'].map(fx)]);
+  ['Total', '=COUNTIF(Visites!G2:G,"Sí")', '=COUNTA(Visites!A2:A)'].forEach((x, c) => posa(r.getRange(9, c + 1), x));
   r.getRange('A5:A9').setFontWeight('bold');
   const blocs = [
     ['A11', 'Origen de les visites (30 dies)', "select D, count(D) where G = 'Sí' and A >= datetime '" + d30 + " 00:00:00' group by D order by count(D) desc label D 'Origen', count(D) 'Visites'"],
@@ -275,12 +280,13 @@ function prepararEstadistiques() {
   blocs.forEach(([cel, titol, sel]) => {
     const c = r.getRange(cel);
     c.setValue(titol).setFontWeight('bold').setFontColor('#66615A');
-    c.offset(1, 0).setFormula(fx(q(sel)));
+    posa(c.offset(1, 0), q(sel));
   });
   r.getRange('A12:R12').setFontWeight('bold').setBackground('#F1F5F4');
   r.setColumnWidth(1, 200); r.setColumnWidth(4, 300); r.setColumnWidth(13, 220);
   r.setFrozenRows(9);
   full.setActiveSheet(r);
+  Logger.log('Resum preparat: ' + r.getRange('B9').getDisplayValue() + ' visites, ' + r.getRange('C9').getDisplayValue() + ' pàgines vistes.');
   full.getSheets().forEach(sh => { if (!['Resum', 'Visites'].includes(sh.getName()) && sh.getLastRow() === 0) full.deleteSheet(sh); });
 }
 
