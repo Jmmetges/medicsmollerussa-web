@@ -11,7 +11,7 @@
     {"nom": "Laura Pallàs", "titol_ca": "Infermera", "titol_es": "Enfermera", "serveis": [ "inf" ], "colegiat": "4101", "visible": true},
     {"nom": "Maria Escudero", "titol_ca": "Infermera", "titol_es": "Enfermera", "serveis": [ "inf" ], "colegiat": "5681", "visible": true},
     {"nom": "Maite Ortiga", "titol_ca": "Fisioterapeuta", "titol_es": "Fisioterapeuta", "serveis": [ "fis" ], "colegiat": "3722", "visible": true},
-    {"nom": "Oriol Vila del Pozo", "titol_ca": "Fisioterapeuta", "titol_es": "Fisioterapeuta", "serveis": [ "fis" ], "colegiat": "", "visible": true},
+    {"nom": "Oriol Vila", "titol_ca": "Fisioterapeuta", "titol_es": "Fisioterapeuta", "serveis": [ "fis" ], "colegiat": "", "visible": true},
     {"nom": "Joaquim Jareño", "especialitat_ca": "Osteopatia", "especialitat_es": "Osteopatía", "titol_ca": "Fisioterapeuta · Osteopatia", "titol_es": "Fisioterapeuta · Osteopatía", "serveis": [ "fis" ], "colegiat": "12079", "visible": true},
     {"nom": "Elena Lafuente", "especialitat_ca": "Fisioteràpia respiratòria infantil", "especialitat_es": "Fisioterapia respiratoria infantil", "titol_ca": "Fisioterapeuta · Fisioteràpia respiratòria infantil", "titol_es": "Fisioterapeuta · Fisioterapia respiratoria infantil", "serveis": [ "fis", "fri" ], "colegiat": "10147", "visible": true},
     {"nom": "Mercè Porta", "titol_ca": "Psicòloga · Reconeixement de conductors", "titol_es": "Psicóloga · Reconocimiento de conductores", "serveis": [ "psi", "crc" ], "colegiat": "29214", "visible": true},
