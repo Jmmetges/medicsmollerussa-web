@@ -218,3 +218,48 @@ if (f) {
   });
 }
 }
+
+/* Comptador de visites (sense galetes ni dades personals). Les dades van al full de Google del centre.
+   Per no comptar les teves pròpies visites, obre una vegada el web amb ?no-comptar en cada mòbil/ordinador
+   (i amb ?comptar per tornar a comptar). */
+(() => {
+  try {
+    const F = window.FORMULARI || {};
+    const qs = new URLSearchParams(location.search);
+    if (qs.has('no-comptar')) localStorage.setItem('mm-no-comptar', '1');
+    if (qs.has('comptar')) localStorage.removeItem('mm-no-comptar');
+    if (!F.url || !navigator.sendBeacon || navigator.webdriver || location.hostname !== 'medicsmollerussa.com') return;
+    if (/bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp\//i.test(navigator.userAgent)) return;
+    if (localStorage.getItem('mm-no-comptar') === '1') return;
+    let h = '';
+    try { h = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {}
+    const ref = document.referrer;
+    const interna = h === location.hostname || h === 'medicsmollerussa.jmmetges.github.io';
+    const utm = (qs.get('utm_source') || qs.get('origen') || '').toLowerCase().slice(0, 40);
+    const camp = (qs.get('utm_campaign') || '').slice(0, 60);
+    const UTM = {whatsapp: 'WhatsApp', wa: 'WhatsApp', instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook',
+      'google-maps': 'Google Maps (fitxa)', gbp: 'Google Maps (fitxa)', maps: 'Google Maps (fitxa)', qr: 'Codi QR', email: 'Correu electrònic', correu: 'Correu electrònic', newsletter: 'Correu electrònic'};
+    let origen, detall = '';
+    if (utm) { origen = UTM[utm] || utm; detall = camp ? 'Campanya: ' + camp : ''; }
+    else if (interna) origen = 'Interna';
+    else if (!h) origen = /^android-app:/.test(ref) ? 'App' : 'Directe (enllaç guardat, escrit o WhatsApp)';
+    else if (/(^|\.)google\./.test(h) || /googlequicksearchbox/.test(ref)) origen = 'Google';
+    else if (/instagram\.com$/.test(h)) origen = 'Instagram';
+    else if (/(facebook\.com|fb\.com|fb\.me)$/.test(h)) origen = 'Facebook';
+    else if (/whatsapp/.test(h)) origen = 'WhatsApp';
+    else if (/(bing\.com|duckduckgo\.com|yahoo\.|ecosia\.org|qwant\.com|brave\.com)$/.test(h)) origen = 'Altres cercadors';
+    else if (/jmmetges\.com$/.test(h)) origen = 'Web antiga (jmmetges.com)';
+    else if (/(gmail|mail\.|outlook|live\.com)/.test(h + ref)) origen = 'Correu electrònic';
+    else if (/(t\.co|twitter\.com|x\.com|linkedin\.com|tiktok\.com|youtube\.com)$/.test(h)) { origen = 'Altres xarxes socials'; detall = h; }
+    else { origen = 'Altres webs'; detall = h; }
+    const ua = navigator.userAgent;
+    const disp = /iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua)) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'Tauleta' : /Mobi|Android|iPhone/i.test(ua) ? 'Mòbil' : 'Ordinador';
+    const b = new URLSearchParams({tipus: 'visita', pagina: location.pathname.replace(/\/index\.html$/, '/'), idioma: document.documentElement.lang === 'es' ? 'es' : 'ca',
+      origen, detall, dispositiu: disp, entrada: interna ? 'no' : 'si'});
+    navigator.sendBeacon(F.url, b);
+    if (utm || qs.has('utm_medium') || qs.has('utm_campaign')) {
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'origen', 'fbclid', 'gclid'].forEach(k => qs.delete(k));
+      history.replaceState(null, '', location.pathname + (qs.toString() ? '?' + qs : '') + location.hash);
+    }
+  } catch (e) {}
+})();

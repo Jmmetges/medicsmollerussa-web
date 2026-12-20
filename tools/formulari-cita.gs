@@ -41,6 +41,7 @@ const CAMPS = [
 function doPost(e) {
   const p = (e && e.parameter) || {};
   if (p.web) return resposta({ ok: true }); // camp parany: només l'omplen els robots
+  if (p.tipus === 'visita') return visita(p); // comptador de visites (no envia correus)
   // Límit diari de correus de Gmail: si no en queden prou, el formulari ofereix WhatsApp o telèfon
   if (MailApp.getRemainingDailyQuota() < (p.tipus === 'consentiment' ? 3 : 2)) return resposta({ ok: false, error: 'quota' });
   try {
@@ -201,6 +202,81 @@ function doGet() {
 
 function resposta(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// ---------- COMPTADOR DE VISITES ----------
+// Cada pàgina vista de medicsmollerussa.com s'apunta al full «Visites web - medicsmollerussa.com» (Drive del compte).
+// No es guarda cap dada personal: ni IP, ni galetes, ni identificadors. Només pàgina, hora, origen i tipus de dispositiu.
+const VISITES_FULL = '18lf5L2_yBKZR2quA4a3hvKKvdIiSKp4-IRDAdusS40g';
+const MAX_VISITES_HORA = 2000;
+
+function visita(p) {
+  const net = (k, n) => String(p[k] || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, n || 120);
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get('visites') || 0);
+  if (n >= MAX_VISITES_HORA) return resposta({ ok: false });
+  cache.put('visites', String(n + 1), 3600);
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const full = SpreadsheetApp.openById(VISITES_FULL);
+    let fv = full.getSheetByName('Visites');
+    if (!fv) { prepararEstadistiques(); fv = full.getSheetByName('Visites'); }
+    const pag = net('pagina', 200).replace(/^[=+\-@]/, "'$&");
+    fv.appendRow([new Date(), pag, net('idioma', 2) === 'es' ? 'castellà' : 'català', net('origen'), net('detall').replace(/^[=+\-@]/, "'$&"), net('dispositiu', 20), net('entrada', 3) === 'si' ? 'Sí' : 'No']);
+  } finally {
+    lock.releaseLock();
+  }
+  return resposta({ ok: true });
+}
+
+/** Crea les pestanyes «Resum» i «Visites» del full. Executa-la un cop per donar permisos (no esborra res). */
+function prepararEstadistiques() {
+  const full = SpreadsheetApp.openById(VISITES_FULL);
+  full.setSpreadsheetTimeZone('Europe/Madrid');
+  let fv = full.getSheetByName('Visites');
+  if (!fv) {
+    fv = full.insertSheet('Visites');
+    fv.getRange(1, 1, 1, 7).setValues([['Data i hora', 'Pàgina', 'Idioma', 'Origen', 'Detall', 'Dispositiu', 'Entrada']]).setFontWeight('bold').setBackground('#CDE1DA');
+    fv.setFrozenRows(1);
+    fv.getRange('A:A').setNumberFormat('dd/mm/yyyy hh:mm');
+    fv.setColumnWidth(2, 320); fv.setColumnWidth(5, 220);
+  }
+  let r = full.getSheetByName('Resum');
+  if (!r) r = full.insertSheet('Resum', 0);
+  r.clear();
+  const d30 = '"&TEXT(TODAY()-29,"yyyy-mm-dd")&"';
+  const q = sel => '=IFERROR(QUERY(Visites!A2:G,"' + sel + '",0),"Encara no hi ha dades")';
+  r.getRange('A1').setValue('Visites de medicsmollerussa.com').setFontSize(16).setFontWeight('bold').setFontColor('#66615A');
+  r.getRange('A2').setValue('Visites = persones que entren al web des de fora (Google, Instagram, WhatsApp…). Pàgines vistes = totes les pàgines que obren.').setFontColor('#8f9e98');
+  r.getRange('A4:C4').setValues([['', 'Visites', 'Pàgines vistes']]).setFontWeight('bold');
+  const per = [['Avui', 'TODAY()'], ['Últims 7 dies', 'TODAY()-6'], ['Últims 30 dies', 'TODAY()-29'], ['Aquest mes', 'EOMONTH(TODAY(),-1)+1']];
+  per.forEach(([nom, des], i) => {
+    const f = i + 5;
+    r.getRange(f, 1, 1, 3).setFormulas([['="' + nom + '"', '=COUNTIFS(Visites!A2:A,">="&' + des + ',Visites!G2:G,"Sí")', '=COUNTIFS(Visites!A2:A,">="&' + des + ')']]);
+  });
+  r.getRange(9, 1, 1, 3).setFormulas([['="Total"', '=COUNTIF(Visites!G2:G,"Sí")', '=COUNTA(Visites!A2:A)']]);
+  r.getRange('A5:A9').setFontWeight('bold');
+  const blocs = [
+    ['A11', 'Origen de les visites (30 dies)', "select D, count(D) where G = 'Sí' and A >= datetime '" + d30 + " 00:00:00' group by D order by count(D) desc label D 'Origen', count(D) 'Visites'"],
+    ['D11', 'Pàgines més vistes (30 dies)', "select B, count(B) where A >= datetime '" + d30 + " 00:00:00' group by B order by count(B) desc limit 25 label B 'Pàgina', count(B) 'Vistes'"],
+    ['G11', 'Dispositiu (30 dies)', "select F, count(F) where G = 'Sí' and A >= datetime '" + d30 + " 00:00:00' group by F order by count(F) desc label F 'Dispositiu', count(F) 'Visites'"],
+    ['G18', 'Idioma (30 dies)', "select C, count(C) where G = 'Sí' and A >= datetime '" + d30 + " 00:00:00' group by C order by count(C) desc label C 'Idioma', count(C) 'Visites'"],
+    ['J11', 'Visites per dia (30 dies)', "select toDate(A), count(A) where G = 'Sí' and A >= datetime '" + d30 + " 00:00:00' group by toDate(A) order by toDate(A) desc label toDate(A) 'Dia', count(A) 'Visites' format toDate(A) 'dd/mm/yyyy'"],
+    ['M11', 'Altres webs i campanyes (30 dies)', "select E, count(E) where G = 'Sí' and E <> '' and A >= datetime '" + d30 + " 00:00:00' group by E order by count(E) desc limit 25 label E 'Detall', count(E) 'Visites'"],
+    ['P11', 'Visites per mes', "select year(A), month(A)+1, count(A) where G = 'Sí' and A is not null group by year(A), month(A)+1 order by year(A) desc, month(A)+1 desc label year(A) 'Any', month(A)+1 'Mes', count(A) 'Visites'"]
+  ];
+  blocs.forEach(([cel, titol, sel]) => {
+    const c = r.getRange(cel);
+    c.setValue(titol).setFontWeight('bold').setFontColor('#66615A');
+    c.offset(1, 0).setFormula(q(sel));
+  });
+  r.getRange('A12:R12').setFontWeight('bold').setBackground('#F1F5F4');
+  r.setColumnWidth(1, 200); r.setColumnWidth(4, 300); r.setColumnWidth(13, 220);
+  r.setFrozenRows(9);
+  const s1 = full.getSheetByName('Hoja 1') || full.getSheetByName('Full 1') || full.getSheetByName('Sheet1');
+  if (s1 && s1.getLastRow() === 0 && full.getSheets().length > 2) full.deleteSheet(s1);
+  full.setActiveSheet(r);
 }
 
 /** Executa-la un cop per donar permisos i comprovar que arriba el correu. */
