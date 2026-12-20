@@ -209,6 +209,7 @@ function resposta(obj) {
 // No es guarda cap dada personal: ni IP, ni galetes, ni identificadors. Només pàgina, hora, origen i tipus de dispositiu.
 const VISITES_FULL = '18lf5L2_yBKZR2quA4a3hvKKvdIiSKp4-IRDAdusS40g';
 const MAX_VISITES_HORA = 2000;
+const RESUM_VERSIO = '4'; // si canvia, el resum es torna a fer sol amb la visita següent
 
 function visita(p) {
   const net = (k, n) => String(p[k] || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, n || 120);
@@ -223,6 +224,8 @@ function visita(p) {
     let fv = full.getSheetByName('Visites');
     if (!fv) { prepararEstadistiques(); fv = full.getSheetByName('Visites'); }
     const pag = net('pagina', 200).replace(/^[=+\-@]/, "'$&");
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty('resum') !== RESUM_VERSIO) { props.setProperty('resum', RESUM_VERSIO); prepararEstadistiques(); }
     fv.appendRow([new Date(), pag, net('idioma', 2) === 'es' ? 'castellà' : 'català', net('origen'), net('detall').replace(/^[=+\-@]/, "'$&"), net('dispositiu', 20), net('entrada', 3) === 'si' ? 'Sí' : 'No']);
   } finally {
     lock.releaseLock();
@@ -247,13 +250,14 @@ function prepararEstadistiques() {
   r.clear();
   // Segons la configuració regional, el full separa els arguments amb «,» o amb «;».
   // Cada fórmula es prova amb «,» i, si dona error d'anàlisi, es torna a escriure amb «;».
+  const errors = [];
   const ambPuntIComa = f => f.replace(/("[^"]*")|,/g, (m, cometes) => cometes || ';');
   const posa = (cel, f) => {
     if (f.charAt(0) !== '=') { cel.setValue(f); return; }
     cel.setFormula(f); SpreadsheetApp.flush();
     if (/^#ERROR/.test(cel.getDisplayValue())) {
       cel.setFormula(ambPuntIComa(f)); SpreadsheetApp.flush();
-      if (/^#ERROR/.test(cel.getDisplayValue())) Logger.log('Fórmula amb error a ' + cel.getA1Notation() + ': ' + f);
+      if (/^#ERROR/.test(cel.getDisplayValue())) { errors.push(cel.getA1Notation() + ': ' + cel.getFormula()); Logger.log('Fórmula amb error a ' + cel.getA1Notation() + ': ' + f); }
     }
   };
   const d30 = '"&TEXT(TODAY()-29,"yyyy-mm-dd")&"';
@@ -286,6 +290,7 @@ function prepararEstadistiques() {
   r.setColumnWidth(1, 200); r.setColumnWidth(4, 300); r.setColumnWidth(13, 220);
   r.setFrozenRows(9);
   full.setActiveSheet(r);
+  r.getRange('A3').setValue(errors.length ? 'Fórmules amb error (' + full.getSpreadsheetLocale() + '): ' + errors.join(' | ') : '').setFontColor('#b00020').setFontSize(8);
   Logger.log('Resum preparat: ' + r.getRange('B9').getDisplayValue() + ' visites, ' + r.getRange('C9').getDisplayValue() + ' pàgines vistes.');
   full.getSheets().forEach(sh => { if (!['Resum', 'Visites'].includes(sh.getName()) && sh.getLastRow() === 0) full.deleteSheet(sh); });
 }
