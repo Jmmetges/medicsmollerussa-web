@@ -230,7 +230,7 @@ function visita(p) {
   return resposta({ ok: true });
 }
 
-/** Crea les pestanyes «Resum» i «Visites» del full. Executa-la un cop per donar permisos (no esborra res). */
+/** Crea les pestanyes «Resum» i «Visites» del full. Executa-la un cop per donar permisos. Torna a fer el resum sense esborrar cap visita. */
 function prepararEstadistiques() {
   const full = SpreadsheetApp.openById(VISITES_FULL);
   full.setSpreadsheetTimeZone('Europe/Madrid');
@@ -245,6 +245,9 @@ function prepararEstadistiques() {
   let r = full.getSheetByName('Resum');
   if (!r) r = full.insertSheet('Resum', 0);
   r.clear();
+  // Les fórmules s'escriuen en format anglès (separador «,»); després es torna a posar la configuració regional del full
+  const loc = full.getSpreadsheetLocale();
+  full.setSpreadsheetLocale('en_US');
   const d30 = '"&TEXT(TODAY()-29,"yyyy-mm-dd")&"';
   const q = sel => '=IFERROR(QUERY(Visites!A2:G,"' + sel + '",0),"Encara no hi ha dades")';
   r.getRange('A1').setValue('Visites de medicsmollerussa.com').setFontSize(16).setFontWeight('bold').setFontColor('#66615A');
@@ -274,9 +277,10 @@ function prepararEstadistiques() {
   r.getRange('A12:R12').setFontWeight('bold').setBackground('#F1F5F4');
   r.setColumnWidth(1, 200); r.setColumnWidth(4, 300); r.setColumnWidth(13, 220);
   r.setFrozenRows(9);
-  const s1 = full.getSheetByName('Hoja 1') || full.getSheetByName('Full 1') || full.getSheetByName('Sheet1');
-  if (s1 && s1.getLastRow() === 0 && full.getSheets().length > 2) full.deleteSheet(s1);
+  SpreadsheetApp.flush();
+  full.setSpreadsheetLocale(loc);
   full.setActiveSheet(r);
+  full.getSheets().forEach(sh => { if (!['Resum', 'Visites'].includes(sh.getName()) && sh.getLastRow() === 0) full.deleteSheet(sh); });
 }
 
 /** Executa-la un cop per donar permisos i comprovar que arriba el correu. */
