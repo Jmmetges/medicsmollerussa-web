@@ -13,7 +13,13 @@
  *  4. Copia l'URL de l'aplicació web (acaba en /exec) i posa-la a assets/formulari.js (FORMULARI.url).
  *
  * Si canvies aquest codi: Implementa > Gestiona les implementacions > edita (llapis) > Versió: Versió nova > Implementa.
- * Així l'URL no canvia.
+ * Així l'URL no canvia. Arxiva les implementacions antigues (deixa només la que fa servir assets/formulari.js).
+ *
+ * Captcha (opcional, recomanat): Cloudflare Turnstile, gratuït i sense galetes de publicitat.
+ *  - Crea un widget a dash.cloudflare.com > Turnstile (domini medicsmollerussa.com, mode «Managed»).
+ *  - Posa la «Site key» a assets/formulari.js (FORMULARI.turnstile).
+ *  - Posa la «Secret key» aquí: Configuració del projecte (engranatge) > Propietats de l'script > TURNSTILE_SECRET.
+ *  Mentre no hi hagi TURNSTILE_SECRET, el formulari funciona sense captcha.
  */
 
 const DESTI = 'medicsmollerussa@gmail.com'; // rep una còpia de totes les sol·licituds
@@ -29,7 +35,48 @@ const RESPONSABLES = {
   rml: 'jmmetges@jmmetges.com',                               // Reconeixements mèdics laborals
   tel: 'jmmetges@jmmetges.com'                                // Telemedicina
 };
-const MAX_PER_HORA = 30; // fre contra correu brossa
+const MAX_PER_HORA = { cita: 30, consentiment: 40 }; // fre contra correu brossa (comptadors separats)
+const MAX_CONSENT_DNI_DIA = 2;    // consentiments per pacient (DNI o nom + data de naixement) cada 24 h
+const MAX_CONSENT_EMAIL_DIA = 6;  // consentiments per adreça de correu cada 24 h (una família pot tenir diversos fills)
+
+// ---------- Validacions comunes ----------
+const NOM_RE = /^[\p{L}][\p{L}\p{M}' ’·.\-]{1,79}$/u;      // noms: només lletres, espais i ' · . -
+const EMAIL_RE = /^[^@\s<>"',;]+@[^@\s<>"',;]+\.[^@\s<>"',;]{2,}$/;
+const URL_RE = /(https?:|www\.|\.(com|net|org|es|cat|info|ru|io|xyz)\b|@)/i;
+const nomValid = v => NOM_RE.test(v) && !URL_RE.test(v);
+function dniValid(v) {
+  v = String(v || '').toUpperCase().replace(/[\s.\-]/g, '');
+  const m = v.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);
+  if (!m) return /^[A-Z0-9]{5,15}$/.test(v); // passaport o document estranger
+  const n = Number(({ X: '0', Y: '1', Z: '2' }[m[1]] || '') + m[2]);
+  return 'TRWAGMYFPDXBNJZSQVHLCKE'[n % 23] === m[3];
+}
+const hash = s => Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s).toLowerCase())).slice(0, 24);
+
+/** Comptador atòmic a la memòria cau. Torna false si ja s'ha arribat al límit. */
+function suma(clau, max, segons) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const cache = CacheService.getScriptCache();
+    const n = Number(cache.get(clau) || 0);
+    if (n >= max) return false;
+    cache.put(clau, String(n + 1), segons);
+    return true;
+  } finally { lock.releaseLock(); }
+}
+
+/** Captcha de Cloudflare Turnstile (només si hi ha TURNSTILE_SECRET a les propietats de l'script). */
+function captchaOk(p) {
+  const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET');
+  if (!secret) return true;
+  const token = String(p['cf-turnstile-response'] || '');
+  if (!token) return false;
+  try {
+    const r = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'post', payload: { secret, response: token }, muteHttpExceptions: true });
+    return JSON.parse(r.getContentText()).success === true;
+  } catch (e) { console.error('turnstile', e); return false; }
+}
 
 const CAMPS = [
   ['Servei', 'servei'], ['Nom', 'nom'], ['Cognoms', 'cognoms'],
@@ -45,16 +92,16 @@ function doPost(e) {
   // Límit diari de correus de Gmail: si no en queden prou, el formulari ofereix WhatsApp o telèfon
   if (MailApp.getRemainingDailyQuota() < (p.tipus === 'consentiment' ? 3 : 2)) return resposta({ ok: false, error: 'quota' });
   try {
+    if (!captchaOk(p)) return resposta({ ok: false, error: 'captcha' });
     if (p.tipus === 'consentiment') return consentiment(p);
 
   const net = k => String(p[k] || '').trim().slice(0, 1500);
   const falten = ['servei', 'nom', 'cognoms', 'naixement', 'telefon', 'asseguradora'].filter(k => !net(k));
   if (falten.length) return resposta({ ok: false, error: 'falten camps' });
-
-  const cache = CacheService.getScriptCache();
-  const n = Number(cache.get('enviaments') || 0);
-  if (n >= MAX_PER_HORA) return resposta({ ok: false, error: 'límit' });
-  cache.put('enviaments', String(n + 1), 3600);
+  if (!nomValid(net('nom')) || !nomValid(net('cognoms'))) return resposta({ ok: false, error: 'nom' });
+  if (net('email') && !EMAIL_RE.test(net('email'))) return resposta({ ok: false, error: 'email' });
+  if (!/^[+\d\s().\-]{6,20}$/.test(net('telefon'))) return resposta({ ok: false, error: 'telefon' });
+  if (!suma('env_cita', MAX_PER_HORA.cita, 3600)) return resposta({ ok: false, error: 'límit' });
 
   const text = CAMPS.map(([etiqueta, k]) => etiqueta + ': ' + (net(k) || '—')).join('\n')
     + '\n\nRebut des de medicsmollerussa.com el '
@@ -63,7 +110,7 @@ function doPost(e) {
     + ' – ' + net('nom').slice(0, 40) + ' ' + net('cognoms').slice(0, 60);
 
   const opcions = { name: 'Web Mèdics Mollerussa' };
-  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(net('email'))) opcions.replyTo = net('email');
+  if (EMAIL_RE.test(net('email'))) opcions.replyTo = net('email');
 
   const responsable = RESPONSABLES[net('codi')];
   if (responsable) {
@@ -74,7 +121,8 @@ function doPost(e) {
   }
   return resposta({ ok: true });
   } catch (err) {
-    return resposta({ ok: false, error: String(err).slice(0, 200) });
+    console.error(err); // el detall queda als registres d'execució de l'script, no es mostra al navegador
+    return resposta({ ok: false, error: 'error' });
   }
 }
 
@@ -96,12 +144,14 @@ function consentiment(p) {
   const menor = net('menor') === 'si';
   const senseDni = menor && net('sense_dni') === 'si';
   const dni = net('dni') || (senseDni ? 'sin DNI / NIE' : '');
-  if (!net('nom') || !dni || !net('naixement') || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return resposta({ ok: false, error: 'falten camps' });
+  if (!net('nom') || !dni || !net('naixement') || !EMAIL_RE.test(email)) return resposta({ ok: false, error: 'falten camps' });
   if (menor && (!net('tutor') || !net('tutor_dni'))) return resposta({ ok: false, error: 'falten dades del tutor' });
-  const cache = CacheService.getScriptCache();
-  const n = Number(cache.get('enviaments') || 0);
-  if (n >= MAX_PER_HORA) return resposta({ ok: false, error: 'límit' });
-  cache.put('enviaments', String(n + 1), 3600);
+  if (!nomValid(net('nom')) || (menor && !nomValid(net('tutor')))) return resposta({ ok: false, error: 'nom' });
+  if ((!senseDni && !dniValid(dni)) || (menor && !dniValid(net('tutor_dni')))) return resposta({ ok: false, error: 'dni' });
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(net('naixement'))) return resposta({ ok: false, error: 'naixement' });
+  const pacient = senseDni ? net('nom') + '|' + net('naixement') : dni.toUpperCase().replace(/[\s.\-]/g, '');
+  if (!suma('cdni_' + hash(pacient), MAX_CONSENT_DNI_DIA, 86400) || !suma('cmail_' + hash(email), MAX_CONSENT_EMAIL_DIA, 86400)) return resposta({ ok: false, error: 'repetit' });
+  if (!suma('env_consent', MAX_PER_HORA.consentiment, 3600)) return resposta({ ok: false, error: 'límit' });
 
   const idioma = net('idioma') === 'es' ? 'es' : 'ca';
   const url = /^https:\/\/medicsmollerussa\.com\//.test(net('url')) ? net('url') : 'https://medicsmollerussa.com/consentiment-general/';
@@ -209,25 +259,24 @@ function resposta(obj) {
 // Les xifres es miren al tauler «Visites web» de Claude, que llegeix aquest full.
 // No es guarda cap dada personal: ni IP, ni galetes, ni identificadors. Només pàgina, hora, origen i tipus de dispositiu.
 const VISITES_FULL = '18lf5L2_yBKZR2quA4a3hvKKvdIiSKp4-IRDAdusS40g';
-const MAX_VISITES_HORA = 2000;
+const MAX_VISITES_HORA = 300;
+const DISPOSITIUS = ['Mòbil', 'Tauleta', 'Ordinador'];
 const RESUM_VERSIO = '5'; // si canvia, el resum es torna a fer sol amb la visita següent
 
 function visita(p) {
-  const net = (k, n) => String(p[k] || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, n || 120);
-  const cache = CacheService.getScriptCache();
-  const n = Number(cache.get('visites') || 0);
-  if (n >= MAX_VISITES_HORA) return resposta({ ok: false });
-  cache.put('visites', String(n + 1), 3600);
+  // Tots els camps es netegen: sense salts de línia i sense fórmules (=, +, -, @ al principi) per no executar res al full
+  const net = (k, n) => String(p[k] || '').replace(/[\r\n\t\u0000-\u001f]/g, ' ').trim().slice(0, n || 120).replace(/^[=+\-@]/, "'$&");
+  if (!suma('visites', MAX_VISITES_HORA, 3600)) return resposta({ ok: false });
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(10000);
     const full = SpreadsheetApp.openById(VISITES_FULL);
     let fv = full.getSheetByName('Visites');
     if (!fv) { prepararEstadistiques(); fv = full.getSheetByName('Visites'); }
-    const pag = net('pagina', 200).replace(/^[=+\-@]/, "'$&");
+    const pag = net('pagina', 200);
     const props = PropertiesService.getScriptProperties();
     if (props.getProperty('resum') !== RESUM_VERSIO) { props.setProperty('resum', RESUM_VERSIO); prepararEstadistiques(); }
-    fv.appendRow([new Date(), pag, net('idioma', 2) === 'es' ? 'castellà' : 'català', net('origen'), net('detall').replace(/^[=+\-@]/, "'$&"), net('dispositiu', 20), net('entrada', 3) === 'si' ? 'Sí' : 'No']);
+    fv.appendRow([new Date(), pag, net('idioma', 2) === 'es' ? 'castellà' : 'català', net('origen', 60), net('detall'), DISPOSITIUS.includes(net('dispositiu', 20)) ? net('dispositiu', 20) : 'Altres', net('entrada', 3) === 'si' ? 'Sí' : 'No']);
   } finally {
     lock.releaseLock();
   }
