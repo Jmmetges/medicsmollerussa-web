@@ -20,6 +20,8 @@ jobs:
         run: python3 tools/actualitza-mutues.py
       - name: Quadre mèdic
         run: python3 tools/quadre.py
+      - name: Ressenyes de Google
+        run: python3 tools/ressenyes.py
       - name: Sitemap
         run: python3 tools/sitemap.py
       - name: Desa els canvis

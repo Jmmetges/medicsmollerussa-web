@@ -297,3 +297,15 @@ details.ctext[open] summary{margin-bottom:10px}
 .cpage .fab{display:none}
 .cpage body,.cpage{padding-bottom:0}
 @media (max-width:700px){.cpage .phero{padding-top:18px;padding-bottom:22px}.cpage .phero h1{font-size:32px}.cpage .pmono{display:none}}
+/* Ressenyes de Google */
+.stars{display:inline-flex;gap:2px;color:#E8A317}
+.rvbadge{display:inline-flex;align-items:center;gap:10px;margin-top:18px;text-decoration:none;font-size:15px;color:var(--ink)}
+.rvbadge span:last-child{text-decoration:underline;text-decoration-color:var(--m622);text-underline-offset:4px}
+.rvs{background:var(--sand2)}
+.rvw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px 56px;align-items:center}
+.rvbig{display:grid;justify-items:center;gap:6px;background:var(--bg);border-radius:28px;padding:26px 34px;min-width:200px}
+.rvbig b{font-size:64px;font-weight:500;line-height:1}
+.rvbig .stars svg{width:24px;height:24px}
+.rvbig span:last-child{color:var(--soft);font-size:15px}
+.rvs h2{margin:0 0 8px}.rvs p{color:var(--soft);font-size:18px;margin:0 0 18px}
+@media(max-width:700px){.rvw{grid-template-columns:minmax(0,1fr)}.rvbig{justify-self:start}}
