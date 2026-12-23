@@ -1,3 +1,15 @@
+/* Validació de noms i captcha (compartit pels formularis) */
+window.MM_NOM_OK = v => /^[\p{L}][\p{L}\p{M}' ’·.\-]{1,79}$/u.test(v) && !/(https?:|www\.|@|\.(com|net|org|es|cat|info|ru|io|xyz)\b)/i.test(v);
+window.MM_CAPTCHA = form => {
+  const key = (window.FORMULARI || {}).turnstile;
+  if (!key || !form) return { token: () => '', reset() {} };
+  const box = document.createElement('div');
+  box.className = 'cf-turnstile'; box.dataset.sitekey = key; box.dataset.language = document.documentElement.lang || 'ca';
+  const btn = form.querySelector('button[type=submit]');
+  (btn ? btn.closest('.f') || btn : form.lastChild).before(box);
+  if (!document.getElementById('cf-ts')) { const sc = document.createElement('script'); sc.id = 'cf-ts'; sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js'; sc.async = true; sc.defer = true; document.head.appendChild(sc); }
+  return { token: () => (form.querySelector('[name="cf-turnstile-response"]') || {}).value || '', reset: () => { try { window.turnstile && window.turnstile.reset(box); } catch (e) {} } };
+};
 {
 const lg = document.documentElement.lang === 'es' ? 'es' : 'ca';
 const es = lg === 'es';
@@ -86,6 +98,7 @@ if (fm) {
   sv.addEventListener('change', ins); sv.addEventListener('change', crch); ins(); crch(); wach();
   const val = id => { const e = $(id); if (id === 'sv' && !$('espw').hidden && e.value) return e.options[e.selectedIndex].text + ' · ' + $('esp').value; if (e.type === 'date' && e.value) return e.value.split('-').reverse().join('/'); return e.tagName === 'SELECT' ? (e.value ? e.options[e.selectedIndex].text : '') : e.value.trim(); };
   const F = window.FORMULARI || {};
+  const cap = window.MM_CAPTCHA(fm);
   const show = (id, ok) => { $('ok').hidden = id !== 'ok'; $('env').hidden = id !== 'env'; $(id).scrollIntoView({block: 'nearest'}); };
   fm.addEventListener('submit', async e => {
     e.preventDefault();
@@ -95,6 +108,8 @@ if (fm) {
       $('er').textContent = req.length ? (es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.') : (es ? 'Para enviar la solicitud, acepta la política de privacidad.' : 'Per enviar la sol·licitud, accepta la política de privadesa.');
       $(req[0] || 'ac').focus(); $('ok').hidden = true; $('env').hidden = true; return;
     }
+    const bad = ['nm','cg'].find(id => !window.MM_NOM_OK($(id).value.trim()));
+    if (bad) { $('er').hidden = false; $('er').textContent = es ? 'Escribe el nombre y los apellidos solo con letras.' : 'Escriu el nom i els cognoms només amb lletres.'; $(bad).focus(); $('ok').hidden = true; $('env').hidden = true; return; }
     $('er').hidden = true;
     const ids = ['sv','nm','cg','dn','tl','em','as','fr','mt'];
     const lb = es ? ['Servicio','Nombre','Apellidos','Fecha de nacimiento','Teléfono','Email','Aseguradora','Preferencia','Motivo'] : ['Servei','Nom','Cognoms','Data de naixement','Telèfon','Email','Asseguradora','Preferència','Motiu'];
@@ -119,6 +134,7 @@ if (fm) {
     body.append('codi', sv.value);
     body.append('idioma', es ? 'es' : 'ca');
     body.append('web', $('wb').value);
+    body.append('cf-turnstile-response', cap.token());
     btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';
     try {
       const r = await fetch(F.url, {method: 'POST', body});
@@ -127,7 +143,7 @@ if (fm) {
       fm.querySelectorAll('input,textarea').forEach(x => { if (x.type === 'checkbox') x.checked = false; else x.value = ''; });
       show('env');
     } catch (err) { fallback(false); }
-    finally { btn.disabled = false; btn.textContent = btxt; }
+    finally { btn.disabled = false; btn.textContent = btxt; cap.reset(); }
   });
   $('cp').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('sum').textContent); $('cp').textContent = es ? 'Texto copiado' : 'Text copiat'; }
@@ -177,6 +193,7 @@ if (f) {
   };
   const err = (msg, el) => { g('cer').hidden = false; g('cer').textContent = msg; if (el) el.focus(); };
   const btn = f.querySelector('button[type=submit]'), btxt = btn.textContent;
+  const ccap = window.MM_CAPTCHA(f);
   const tablet = /[?&]tablet\b/.test(location.search); let timer;
   const clear = () => { f.querySelectorAll('input').forEach(x => { if (x.type === 'checkbox' || x.type === 'radio') x.checked = false; else x.value = ''; }); tut.forEach(d => d.hidden = true); sdch(); };
   const reset = () => { clearTimeout(timer); clear(); f.classList.remove('done'); g('cok').hidden = true; g('ccount').textContent = ''; document.querySelectorAll('#cok .cname,#cok .cwhen').forEach(x => x.textContent = ''); const d = g('text'); if (d) d.open = false; window.scrollTo({top: 0}); };
@@ -188,6 +205,8 @@ if (f) {
     const sd = menor() === 'si' && g('csd').checked;
     const req = ['cnm', 'cdn', 'cem'].concat(sd ? [] : ['cdni']).concat(menor() === 'si' ? ['ctn', 'ctd'] : []).filter(id => !g(id).value.trim());
     if (req.length || !menor()) return err(es ? 'Completa los campos marcados con *.' : 'Omple els camps marcats amb *.', req.length ? g(req[0]) : null);
+    if (!window.MM_NOM_OK(g('cnm').value.trim())) return err(es ? 'Escribe el nombre y los apellidos solo con letras.' : 'Escriu el nom i els cognoms només amb lletres.', g('cnm'));
+    if (menor() === 'si' && !window.MM_NOM_OK(g('ctn').value.trim())) return err(es ? 'Escribe el nombre del padre, madre o tutor solo con letras.' : 'Escriu el nom del pare, mare o tutor només amb lletres.', g('ctn'));
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g('cem').value.trim())) return err(es ? 'Revisa el correo electrónico.' : 'Revisa el correu electrònic.', g('cem'));
     if (!sd && !dniOk(g('cdni').value)) return err(es ? 'Revisa el DNI o NIE del paciente.' : 'Revisa el DNI o NIE del pacient.', g('cdni'));
     if (menor() === 'si' && !dniOk(g('ctd').value)) return err(es ? 'Revisa el DNI o NIE del padre, madre o tutor.' : 'Revisa el DNI o NIE del pare, mare o tutor.', g('ctd'));
@@ -199,13 +218,15 @@ if (f) {
       nom: g('cnm').value.trim(), naixement: g('cdn').value.split('-').reverse().join('/'),
       dni: sd ? '' : g('cdni').value.trim().toUpperCase(), sense_dni: sd ? 'si' : '', email: g('cem').value.trim(), menor: menor(),
       tutor: menor() === 'si' ? g('ctn').value.trim() : '', tutor_dni: menor() === 'si' ? g('ctd').value.trim().toUpperCase() : '',
-      url: location.origin + location.pathname
+      url: location.origin + location.pathname,
+      'cf-turnstile-response': ccap.token()
     });
     btn.disabled = true; btn.textContent = es ? 'Enviando…' : 'Enviant…';
     try {
       const r = await fetch(F.url, {method: 'POST', body});
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'error');
+      ccap.reset();
       const ara = new Date(), pad = n => String(n).padStart(2, '0');
       document.querySelector('#cok .cname').textContent = g('cnm').value.trim();
       document.querySelector('#cok .cwhen').textContent = pad(ara.getDate()) + '/' + pad(ara.getMonth() + 1) + '/' + ara.getFullYear() + ' · ' + pad(ara.getHours()) + ':' + pad(ara.getMinutes()) + ' h';
@@ -213,6 +234,9 @@ if (f) {
       g('cok').hidden = false; f.classList.add('done'); window.scrollTo({top: f.getBoundingClientRect().top + scrollY - 140});
       if (tablet) { let s = 20; const tick = () => { g('ccount').textContent = (es ? 'Se vaciará en ' : 'Es buidarà d\'aquí a ') + s + ' s'; if (s-- <= 0) reset(); else timer = setTimeout(tick, 1000); }; tick(); }
     } catch (er) {
+      ccap.reset();
+      if (er.message === 'repetit') return err(es ? 'Ya hemos recibido este consentimiento hoy. Si necesitas cambiar algo, díselo a recepción.' : 'Ja hem rebut aquest consentiment avui. Si cal canviar alguna cosa, digues-ho a recepció.');
+      if (er.message === 'captcha') return err(es ? 'Completa la verificación antes de enviar.' : 'Completa la verificació abans d\'enviar.');
       err(es ? 'No se ha podido enviar. Vuelve a intentarlo en unos minutos o llámanos al 973 71 16 41.' : 'No s\'ha pogut enviar. Torna-ho a provar d\'aquí a uns minuts o truca\'ns al 973 71 16 41.');
     } finally { btn.disabled = false; btn.textContent = btxt; }
   });
