@@ -15,7 +15,7 @@ jobs:
   actualitza:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
       - name: Mútues, preguntes freqüents i pàgina de mútues
         run: python3 tools/actualitza-mutues.py
       - name: Quadre mèdic
