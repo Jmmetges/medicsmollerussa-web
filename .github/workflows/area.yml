@@ -6,12 +6,15 @@ on:
     paths: ['area/**', '.github/workflows/area.yml']
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: Proves
@@ -21,13 +24,14 @@ jobs:
         working-directory: area
         run: sed -i "s/__KV_ID__/${{ vars.KV_ID }}/" wrangler.toml
       - name: Desplega a Cloudflare
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: area
           secrets: |
             BREVO_API_KEY
+            TURNSTILE_SECRET
           command: >-
             deploy
             --var ACCESS_TEAM:${{ vars.ACCESS_TEAM }}
@@ -37,3 +41,4 @@ jobs:
             --var CONSENT_FROM:${{ vars.CONSENT_FROM }}
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}

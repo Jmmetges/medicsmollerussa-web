@@ -62,19 +62,22 @@ export async function verifyAccess(request, env) {
   if (!h || !p || !s) return null;
   let header, payload;
   try { header = JSON.parse(new TextDecoder().decode(b64u(h))); payload = JSON.parse(new TextDecoder().decode(b64u(p))); } catch { return null; }
-  if (Date.now() - jwksCache.at > 3600e3 || !jwksCache.keys) {
+  const certs = async () => {
     const r = await fetch(`https://${env.ACCESS_TEAM}.cloudflareaccess.com/cdn-cgi/access/certs`);
     jwksCache = { at: Date.now(), keys: (await r.json()).keys };
-  }
-  const jwk = jwksCache.keys.find(k => k.kid === header.kid);
+  };
+  if (Date.now() - jwksCache.at > 3600e3 || !jwksCache.keys) await certs();
+  let jwk = jwksCache.keys.find(k => k.kid === header.kid);
+  // clau desconeguda: Access pot haver rotat les claus; es tornen a demanar (com a molt un cop per minut)
+  if (!jwk && Date.now() - jwksCache.at > 60e3) { await certs(); jwk = jwksCache.keys.find(k => k.kid === header.kid); }
   if (!jwk || header.alg !== 'RS256') return null;
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
   const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64u(s), new TextEncoder().encode(h + '.' + p));
   if (!valid) return null;
   const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
   if (!aud.includes(env.ACCESS_AUD)) return null;
-  if (payload.exp && payload.exp * 1000 < Date.now()) return null;
-  if (payload.iss && payload.iss !== `https://${env.ACCESS_TEAM}.cloudflareaccess.com`) return null;
+  if (typeof payload.exp !== 'number' || payload.exp * 1000 < Date.now()) return null;
+  if (payload.iss !== `https://${env.ACCESS_TEAM}.cloudflareaccess.com`) return null;
   return norm(payload.email) || null;
 }
 
@@ -213,6 +216,13 @@ export async function handle(request, env, ctx, auth = verifyAccess) {
 
   if (path === '/api/admin/consentiments' && m === 'GET')
     return json(await llistaConsentiments(env, url.searchParams.get('q')));
+  const cm = path.match(/^\/api\/admin\/consentiments\/(.+)$/);
+  if (cm && m === 'DELETE' && cm[1] !== 'consentiments.csv') {
+    const k = 'consent:' + decodeURIComponent(cm[1]);
+    if (!(await env.AREA.get(k))) return err(404, 'No trobat');
+    await env.AREA.delete(k);
+    return json({ ok: true });
+  }
   if (path === '/api/admin/consentiments.csv' && m === 'GET')
     return withSec(new Response(csvConsentiments(await llistaConsentiments(env, url.searchParams.get('q'))), { headers: {
       'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store',

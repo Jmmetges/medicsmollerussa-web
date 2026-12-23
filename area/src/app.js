@@ -255,9 +255,10 @@ async function vConsent(el) {
     h('td', null, h('b', null, r.pacient.nom), h('div', { class: 'muted small' }, (r.pacient.dni || 'sense DNI') + ' · ' + r.pacient.naixement), r.tutor ? h('div', { class: 'small' }, 'Tutor/a: ' + r.tutor.nom + ' (' + r.tutor.dni + ')') : null),
     h('td', { class: 'small' }, fdata(r.data), h('div', { class: 'muted' }, r.id)),
     h('td', { class: 'small hide-s' }, (r.tutor ? r.tutor.email : r.pacient.email) || '—', h('div', { class: 'muted' }, 'Còpia enviada: ' + (r.correu_pacient ? 'sí' : 'no'))),
-    h('td', { class: 'small hide-s' }, 'Text ' + r.versio, h('div', { class: 'muted' }, 'Comunicacions: ' + (r.comunicacions ? 'sí' : 'no')))));
+    h('td', { class: 'small hide-s' }, 'Text ' + r.versio, h('div', { class: 'muted' }, 'Comunicacions: ' + (r.comunicacions ? 'sí' : 'no'))),
+    h('td', null, h('button', { class: 'btn bad sm', onclick: async () => { if (!confirm('Vols esborrar el consentiment de ' + r.pacient.nom + '? No es pot desfer.')) return; try { await api('/api/admin/consentiments/' + encodeURIComponent(r.data + ':' + r.id), { method: 'DELETE' }); toast('Esborrat'); render(); } catch (e) { toast(e.message, 1); } } }, 'Esborra'))));
   el.replaceChildren(h('div', { class: 'card' }, h('h2', null, 'Consentiments informats'), h('p', { class: 'muted small' }, 'Registre dels consentiments signats des de la web. ' + regs.length + (CQ ? ' resultats.' : ' en total.')), form,
-    regs.length ? h('table', { style: 'margin-top:14px' }, h('tr', null, h('th', null, 'Pacient'), h('th', null, 'Data'), h('th', { class: 'hide-s' }, 'Correu'), h('th', { class: 'hide-s' }, 'Detalls')), rows) : h('p', { class: 'empty' }, CQ ? 'Cap resultat.' : 'Encara no hi ha cap consentiment.')));
+    regs.length ? h('table', { style: 'margin-top:14px' }, h('tr', null, h('th', null, 'Pacient'), h('th', null, 'Data'), h('th', { class: 'hide-s' }, 'Correu'), h('th', { class: 'hide-s' }, 'Detalls'), h('th', null, '')), rows) : h('p', { class: 'empty' }, CQ ? 'Cap resultat.' : 'Encara no hi ha cap consentiment.')));
 }
 boot();
 })();

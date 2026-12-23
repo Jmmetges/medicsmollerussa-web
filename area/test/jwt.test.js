@@ -18,3 +18,6 @@ const t = await sign(ok); const [h, , s] = t.split('.');
 assert.equal(await verifyAccess(req(h + '.' + b64({ ...ok, email: 'admin@x.cat' }) + '.' + s), env), null, 'payload manipulat');
 console.log('OK: verificació JWT');
 assert.equal(await verifyAccess(req('a.b.c'), env), null); console.log('OK: token mal format');
+{ const { exp, ...senseExp } = ok; assert.equal(await verifyAccess(req(await sign(senseExp)), env), null, 'sense exp'); }
+{ const { iss, ...senseIss } = ok; assert.equal(await verifyAccess(req(await sign(senseIss)), env), null, 'sense iss'); }
+console.log('OK: exp i iss obligatoris');

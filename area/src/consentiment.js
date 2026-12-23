@@ -87,22 +87,35 @@ export async function postConsentiment(request, env, json, err) {
 
   let b; try { b = await request.json(); } catch { return err(400, 'Dades no vàlides'); }
   if (b.web) return json({ ok: true, ref: 'ok' }); // parany per a robots (camp ocult)
+  // Captcha de Cloudflare Turnstile (si hi ha el secret TURNSTILE_SECRET)
+  if (env.TURNSTILE_SECRET) {
+    const fd = new FormData(); fd.append('secret', env.TURNSTILE_SECRET); fd.append('response', String(b['cf-turnstile-response'] || '')); fd.append('remoteip', ip);
+    const t = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: fd }).then(r => r.json()).catch(() => ({}));
+    if (!t.success) return err(403, 'Verificació no superada');
+  }
   const v = validaConsentiment(b, env);
   if (v.errors.length) return json({ error: v.errors[0], errors: v.errors }, 400);
+  // Límits per pacient (DNI o nom + data de naixement) i per correu, cada 24 h
+  const hash = async x => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(x).toLowerCase())))].slice(0, 12).map(c => c.toString(16).padStart(2, '0')).join('');
+  const dia = new Date().toISOString().slice(0, 10);
+  const correu = v.tutor ? v.tutor.email : v.pacient.email;
+  const kp = `rl:cdni:${await hash(v.pacient.dni || v.pacient.nom + '|' + v.pacient.naixement)}:${dia}`;
+  const km = `rl:cmail:${await hash(correu)}:${dia}`;
+  const [np, nm] = await Promise.all([env.AREA.get(kp), env.AREA.get(km)]).then(a => a.map(x => Number(x || 0)));
+  if (np >= 2 || nm >= 6) return err(429, v.lang === 'es' ? 'Ya hemos recibido este consentimiento hoy.' : 'Ja hem rebut aquest consentiment avui.');
+  await Promise.all([env.AREA.put(kp, String(np + 1), { expirationTtl: 90000 }), env.AREA.put(km, String(nm + 1), { expirationTtl: 90000 })]);
 
   const id = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + crypto.randomUUID().slice(0, 8).toUpperCase();
   const reg = { id, data: new Date().toISOString(), lang: v.lang, versio: v.versio, pacient: v.pacient, menor: v.menor, tutor: v.tutor,
     comunicacions: v.comunicacions, ip, ua: clean(request.headers.get('user-agent'), 200), correu_centre: false, correu_pacient: false };
-  await env.AREA.put('consent:' + reg.data + ':' + id, JSON.stringify(reg));
-
   const html = resumHtml(reg);
   const es = v.lang === 'es';
   const copia = v.tutor ? v.tutor.email : v.pacient.email;
   try {
     if (env.CONSENT_TO) reg.correu_centre = await enviaCorreu(env, { to: env.CONSENT_TO, subject: `Consentiment informat — ${reg.pacient.nom} (${id})`, html, replyTo: copia || undefined });
     if (copia) reg.correu_pacient = await enviaCorreu(env, { to: copia, subject: es ? 'Copia de tu consentimiento informado — Mèdics Mollerussa' : 'Còpia del teu consentiment informat — Mèdics Mollerussa', html });
-    await env.AREA.put('consent:' + reg.data + ':' + id, JSON.stringify(reg));
   } catch (e) { console.error('correu', e); }
+  await env.AREA.put('consent:' + reg.data + ':' + id, JSON.stringify(reg));
   return json({ ok: true, ref: id, copia: reg.correu_pacient });
 }
 

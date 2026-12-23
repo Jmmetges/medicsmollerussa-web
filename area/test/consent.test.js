@@ -41,4 +41,17 @@ r = await handle(new Request('https://a/api/admin/consentiments', { headers: { '
 assert.match(csvConsentiments([{ id: '1', data: 'd', versio: 'v', pacient: { nom: '=HYPERLINK("x")' } }]), /"'=HYPERLINK\(""x""\)"/);
 // validació directa: edat límit configurable
 assert.equal(validaConsentiment({ ...base, naixement: '2012-01-01' }, { EDAT_MAJOR: 14 }, avui).menor, false);
+// límit per pacient: tercer consentiment del mateix DNI el mateix dia
+env.BREVO_API_KEY = 'k';
+r = await post({ ...base, email: 'nou@exemple.cat' }, '3.3.3.3'); assert.equal(r.status, 429, 'tercer del mateix DNI');
+// esborrar un consentiment (direcció)
+const llista = await (await adm('/api/admin/consentiments')).json();
+const key = llista[0].data + ':' + llista[0].id;
+r = await handle(new Request('https://a/api/admin/consentiments/' + encodeURIComponent(key), { method: 'DELETE', headers: { 'x-area': '1', 'x-test-email': 'dir@centre.cat' } }), env, {}, auth); assert.equal(r.status, 200);
+r = await handle(new Request('https://a/api/admin/consentiments/' + encodeURIComponent(key), { method: 'DELETE', headers: { 'x-area': '1', 'x-test-email': 'intrus@x.cat' } }), env, {}, auth); assert.equal(r.status, 403);
+assert.equal((await (await adm('/api/admin/consentiments')).json()).length, llista.length - 1);
+// captcha
+env.TURNSTILE_SECRET = 's'; globalThis.fetch = async (u, o) => u.includes('turnstile') ? new Response(JSON.stringify({ success: o.body.get('response') === 'bo' })) : new Response('{}', { status: 201 });
+r = await post({ ...base, dni: '87654321X', email: 'c@x.cat' }, '4.4.4.4'); assert.equal(r.status, 403);
+r = await post({ ...base, dni: '87654321X', email: 'c@x.cat', 'cf-turnstile-response': 'bo' }, '4.4.4.4'); assert.equal(r.status, 200);
 console.log('OK: consentiment');
