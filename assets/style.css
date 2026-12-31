@@ -332,3 +332,5 @@ details.ctext[open] summary{margin-bottom:10px}
 .evbw h2{margin:0 0 6px}.evbw p{margin:0;color:var(--ink)}
 .evbw .pic{background:var(--bg)}
 @media(max-width:900px){.evkeys{grid-template-columns:repeat(2,minmax(0,1fr))}.evmods{grid-template-columns:minmax(0,1fr)}.evmod.pop{margin-top:6px}.evbw{grid-template-columns:minmax(0,1fr)}.evbw .btn{justify-self:start}}
+
+.evprice{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:1.25rem;margin:6px 0 18px}.evprice b{font-weight:600;font-size:1.6rem}.evprice span{font-size:.8rem;background:var(--bg);border-radius:999px;padding:4px 12px}
