@@ -294,7 +294,7 @@ details.ctext[open] summary{margin-bottom:10px}
 .evkeys{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:980px;position:relative}
 .evkeys li{background:var(--bg);border-radius:20px;padding:16px 18px;display:grid;gap:4px;align-content:start}
 .evkeys b{font-weight:500;font-size:17px}.evkeys span{color:var(--soft);font-size:14px}
-.evmods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 8px}
+.evmods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:14px 0 8px}
 .evmod{background:var(--mint);border-radius:20px;padding:18px 18px 12px;position:relative}
 .evmod h3{margin:0 0 6px;font-size:18px}.evmod p{margin:0 0 8px;font-size:15px}
 .evmod.pop{background:var(--m621);outline:2px solid var(--deep)}
